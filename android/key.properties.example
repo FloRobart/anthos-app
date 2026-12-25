@@ -1,0 +1,7 @@
+# Copy this file to android/key.properties to sign the release builds with the release key.
+# android/key.properties and the keystore are never committed: the CI writes both from the
+# secrets of the repository just before its build.
+storeFile=release-keystore.jks
+storePassword=
+keyAlias=
+keyPassword=

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background shown while Flutter draws its first frame: the midnight violet of the graphic charter -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/anthos_midnight" />
+</layer-list>

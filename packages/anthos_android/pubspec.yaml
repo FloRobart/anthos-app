@@ -1,0 +1,21 @@
+name: anthos_android
+description: "Android features of Anthos: the music files known by the MediaStore, the covers of the files and the home screen widget."
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: 3.13.7
+  flutter: 3.47.9
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+# A plugin, and not code of the application: Flutter registers it in every engine, including the
+# one audio_service starts without any screen, when the widget or Android Auto starts the playback
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: fr.florobart.anthos.platform
+        pluginClass: AnthosAndroidPlugin

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="anthos_widget_label">Anthos</string>
+    <string name="anthos_widget_description">Lecture, pause et fréquence de la musique en cours</string>
+    <string name="anthos_widget_default_title">Anthos</string>
+    <string name="anthos_widget_default_subtitle">Appuyez sur lecture pour démarrer</string>
+    <string name="anthos_widget_play">Lecture</string>
+    <string name="anthos_widget_pause">Pause</string>
+    <string name="anthos_widget_next">Musique suivante</string>
+    <string name="anthos_widget_frequency_up">Augmenter la fréquence</string>
+    <string name="anthos_widget_frequency_down">Diminuer la fréquence</string>
+    <string name="anthos_widget_open_app">Ouvrir Anthos</string>
+</resources>

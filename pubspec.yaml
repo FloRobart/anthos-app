@@ -1,0 +1,113 @@
+name: anthos_app
+description: "Anthos, le lecteur de musique locale à la lecture aléatoire pondérée."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none'
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+version: 0.1.0+1
+
+# Exact versions: the CI and the Dockerfile install this Flutter version, so that every build
+# uses the same one (see github-ci/flutter/README.md)
+environment:
+  sdk: 3.13.7
+  flutter: 3.47.9
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Same technical stack as the other applications: state, routing, HTTP, immutable models
+  flutter_riverpod: 3.5.0
+  go_router: 18.2.0
+  dio: 5.11.1
+  freezed_annotation: 3.1.0
+  shared_preferences: 2.5.6
+  flutter_dotenv: 6.0.2
+  intl: 0.20.3
+  package_info_plus: 10.2.2
+
+  # Library: a local database kept in memory (IndexedDB in the browsers), the folders and the
+  # files of the device, and their tags
+  sembast: 3.10.2
+  sembast_web: 2.4.7
+  path_provider: 2.1.6
+  path: 1.9.1
+  audio_metadata_reader: 1.8.1
+  file_picker: 13.6.1
+  permission_handler: 13.1.1
+  crypto: 3.0.8
+  uuid: 4.7.0
+  collection: 1.19.1
+  rxdart: 0.28.0
+
+  # Playback: just_audio plays the files (ExoPlayer on Android, the browser on the web, libmpv on
+  # Linux, Media Foundation on Windows), audio_service keeps it going once the application is
+  # closed: notification, lock screen, headsets, widget and Android Auto
+  just_audio: 0.10.6
+  just_audio_media_kit: 2.1.0
+  media_kit_libs_linux: 1.2.1
+  just_audio_windows: 0.2.4
+  audio_service: 0.18.19
+  audio_session: 0.2.4
+
+  # Android only, in Kotlin: the music files of the MediaStore, the covers and the home screen widget
+  anthos_android:
+    path: packages/anthos_android
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  build_runner: 2.17.1
+  freezed: 4.0.3
+  flutter_launcher_icons: 0.14.4
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icons/
+    # Licence of Inter, shown with the other licences in the settings (see main.dart)
+    - assets/fonts/OFL.txt
+
+  # Inter, the font of the texts of the graphic charter. Embedded so that every platform renders
+  # exactly the same text, the desktop and the browsers included
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.otf
+        - asset: assets/fonts/Inter-SemiBold.otf
+          weight: 600
+
+# Android icons, generated from branding/generated/ by `dart run flutter_launcher_icons`.
+# branding/generated/ comes from the artwork branding/icon_anthos.jpeg (scripts/generate_icons.py),
+# which also writes the web and Windows icons: flutter_launcher_icons would not make the maskable
+# web icons fill their square, nor give the Windows icon every size from 16 to 256 pixels.
+flutter_launcher_icons:
+  android: true
+  min_sdk_android: 24
+  image_path: "branding/generated/icon-rounded-1024.png"
+
+  # Dark violet of the artwork, behind the flower
+  adaptive_icon_background: "#140E2C"
+  adaptive_icon_foreground: "branding/generated/icon-adaptive-foreground-1024.png"
+  # The foreground image already keeps the flower inside the safe zone of the launchers
+  adaptive_icon_foreground_inset: 0
+
+  web:
+    generate: false
+  windows:
+    generate: false

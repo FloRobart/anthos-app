@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+
+/// The colors of the graphic charter of Anthos, and the surfaces made from them.
+abstract final class AnthosColors {
+  /* Charter */
+  static const Color midnight = Color(0xFF120B24);
+  static const Color magenta = Color(0xFFFF2E74);
+  static const Color coral = Color(0xFFFF6A3D);
+  static const Color cyan = Color(0xFF22E8FF);
+  static const Color lilac = Color(0xFFA378FF);
+  static const Color white = Color(0xFFFFFFFF);
+
+  /* Surfaces: the midnight blue, lighter and lighter */
+  static const Color surfaceLowest = Color(0xFF0C0719);
+  static const Color surfaceLow = Color(0xFF170F2E);
+  static const Color surface = Color(0xFF1C1336);
+  static const Color surfaceHigh = Color(0xFF241940);
+  static const Color surfaceHighest = Color(0xFF2D204D);
+
+  /* Texts and lines on the surfaces */
+  static const Color mutedText = Color(0xFFBDB3DB);
+  static const Color outline = Color(0xFF4A3D74);
+  static const Color outlineVariant = Color(0xFF2E2350);
+
+  /// The gradient of the logo, on the main buttons.
+  static const LinearGradient brandGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [magenta, coral],
+  );
+
+  /// The gradient of the covers that are missing.
+  static const LinearGradient coverPlaceholderGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [surfaceHighest, surfaceLow],
+  );
+
+  /// More frequent: the "+" of the logo.
+  static const Color frequencyUp = magenta;
+
+  /// Less frequent: the "−" of the logo.
+  static const Color frequencyDown = cyan;
+}

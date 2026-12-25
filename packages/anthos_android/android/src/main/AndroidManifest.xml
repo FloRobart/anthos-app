@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Tells a Wi-Fi network from the mobile data, before transferring music files -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application>
+        <!-- Resizable home screen widget: its buttons act on the playback without opening the application -->
+        <receiver
+            android:name="fr.florobart.anthos.platform.AnthosWidgetProvider"
+            android:exported="false"
+            android:label="@string/anthos_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/anthos_widget_info" />
+        </receiver>
+
+        <!-- Taps on the buttons of the widget, sent to the media session of audio_service -->
+        <receiver
+            android:name="fr.florobart.anthos.platform.WidgetActionReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

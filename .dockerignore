@@ -1,0 +1,21 @@
+build
+.dart_tool
+.flutter-plugins
+.flutter-plugins-dependencies
+packages/*/.dart_tool
+packages/*/build
+.git
+.github
+.claude
+.vscode
+*.iml
+.idea
+*.log
+.env*
+# Never copied by the Dockerfile: only the native builds use them
+android
+linux
+windows
+branding
+scripts
+test

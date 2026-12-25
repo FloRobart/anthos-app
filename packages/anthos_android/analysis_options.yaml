@@ -1,0 +1,12 @@
+# The plugin is a package of its own: without this file it would inherit the options of the
+# application, whose lints (flutter_lints) are not among its dependencies.
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+linter:
+  rules:
+    - avoid_print
+    - curly_braces_in_flow_control_structures
+    - prefer_const_constructors
+    - prefer_single_quotes

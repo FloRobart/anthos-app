@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Midnight violet of the graphic charter, behind every screen -->
+    <color name="anthos_midnight">#120B24</color>
+    <!-- Dark violet of the artwork, behind the flower of the adaptive launcher icon -->
+    <color name="ic_launcher_background">#140E2C</color>
+</resources>
