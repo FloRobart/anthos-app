@@ -16,6 +16,10 @@ abstract class QueueSnapshot with _$QueueSnapshot {
     /// The tracks the user asked to play next, before the ones of the source.
     @Default(<String>[]) List<String> upNextFingerprints,
 
+    /// The tracks of "À suivre" put back there by the button "previous". The user did not ask for
+    /// them: they leave "À suivre" when another source starts.
+    @Default(<String>[]) List<String> rewoundFingerprints,
+
     /// The track of the source chosen to follow, drawn in advance so that it starts without delay.
     String? nextSourceFingerprint,
 

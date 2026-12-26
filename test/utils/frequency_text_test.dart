@@ -24,4 +24,10 @@ void main() {
     expect(describeFrequency(3, 0.042), 'Fréquence +3 · 4,2$_space%');
     expect(describeFrequency(-1, null), 'Fréquence −1');
   });
+
+  test('says when a press has reached a bound of the frequency', () {
+    expect(describeNewFrequency(4, 0.051), 'Fréquence +4 · 5,1$_space%');
+    expect(describeNewFrequency(20, 0.3), 'Fréquence +20 · maximum');
+    expect(describeNewFrequency(-10, 0.001), 'Fréquence −10 · minimum');
+  });
 }

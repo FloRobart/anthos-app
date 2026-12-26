@@ -48,12 +48,14 @@ dependencies:
 
   # Playback: just_audio plays the files (ExoPlayer on Android, the browser on the web, libmpv on
   # Linux, Media Foundation on Windows), audio_service keeps it going once the application is
-  # closed: notification, lock screen, headsets, widget and Android Auto
+  # closed: notification, lock screen, headsets, widget and Android Auto. Its platform interface
+  # gives access to what it sends to Android
   just_audio: 0.10.6
   just_audio_media_kit: 2.1.0
   media_kit_libs_linux: 1.2.1
   just_audio_windows: 0.2.4
   audio_service: 0.18.19
+  audio_service_platform_interface: 0.1.3
   audio_session: 0.2.4
 
   # Android only, in Kotlin: the music files of the MediaStore, the covers and the home screen widget

@@ -2,4 +2,4 @@
 <!-- audio_service reaches the icons of the notification by their name: the shrinking of the
      resources of the release build must keep them -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_notification,@drawable/ic_frequency_up,@drawable/ic_frequency_down,@drawable/audio_service_*" />
+    tools:keep="@drawable/ic_notification,@drawable/ic_frequency_up,@drawable/ic_frequency_up_lit,@drawable/ic_frequency_down,@drawable/ic_frequency_down_lit,@drawable/audio_service_*" />

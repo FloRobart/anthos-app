@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:anthos_app/config/constantes.dart';
 import 'package:anthos_app/data/repositories/library/library_providers.dart';
 import 'package:anthos_app/data/repositories/library/library_store.dart';
 import 'package:anthos_app/data/repositories/library/local_files_repository.dart';
@@ -13,6 +12,7 @@ import 'package:anthos_app/data/services/files/device_files.dart';
 import 'package:anthos_app/data/services/network/network_metering.dart';
 import 'package:anthos_app/data/services/scan/audio_formats.dart';
 import 'package:anthos_app/data/services/sync/stream_token_service.dart';
+import 'package:anthos_app/data/services/sync/transfer_inventory.dart';
 import 'package:anthos_app/domain/models/sync/transfer_status.dart';
 import 'package:anthos_app/domain/models/tracks/track.dart';
 import 'package:dio/dio.dart';
@@ -22,6 +22,10 @@ import 'package:rxdart/rxdart.dart';
 
 /* Longest wait asked by a busy server before the next transfer */
 const Duration _maximumRetryDelay = Duration(minutes: 1);
+
+/* Time between two looks at the network while the files wait for the Wi-Fi: they leave soon after
+   it comes back, instead of at the next synchronisation */
+const Duration _networkCheckInterval = Duration(seconds: 30);
 
 /// Provides the [TransferService].
 final transferServiceProvider = Provider<TransferService>((ref) {
@@ -69,7 +73,8 @@ class TransferService {
   final NetworkMetering networkMetering;
   final AuthManager authManager;
 
-  final BehaviorSubject<TransferStatus> _status = BehaviorSubject.seeded(
+  /* What the transfers are doing. The numbers of files are not in it: see [status] */
+  final BehaviorSubject<TransferStatus> _activity = BehaviorSubject.seeded(
     const TransferStatus(),
   );
 
@@ -79,8 +84,30 @@ class TransferService {
   bool _isRunning = false;
   bool _isRequestedAgain = false;
   CancelToken? _currentTransfer;
+  Timer? _nextNetworkCheck;
 
-  Stream<TransferStatus> get statusChanges => _status.stream;
+  /// Where the transfers stand now. The files are counted in the library each time: the numbers
+  /// are right from the launch, without network, and after a scan or a synchronisation.
+  TransferStatus get status {
+    final settings = settingsRepository.settings;
+    final inventory = _takeInventory();
+
+    return _activity.value.copyWith(
+      uploads: inventory.countUploads(isEnabled: settings.isUploadEnabled),
+      downloads: inventory.countDownloads(
+        isEnabled: settings.isDownloadEnabled,
+      ),
+    );
+  }
+
+  /// Where the transfers stand, at each change of the transfers, of the library or of the settings.
+  Stream<TransferStatus> get statusChanges {
+    return Rx.merge<void>([
+      _activity,
+      store.snapshots,
+      settingsRepository.changes,
+    ]).map((_) => status);
+  }
 
   /// Starts the transfers that wait. Asked while they run, they look again for files once done.
   Future<void> wakeUp() async {
@@ -89,99 +116,83 @@ class TransferService {
       return;
     }
 
+    _nextNetworkCheck?.cancel();
+    String? pauseReason;
     _isRunning = true;
     try {
       do {
         _isRequestedAgain = false;
-        await _transferWaitingFiles();
+        pauseReason = await _transferWaitingFiles();
       } while (_isRequestedAgain);
     } catch (error) {
       debugPrint('Transfers stopped: $error');
     } finally {
       _isRunning = false;
-      _publishStatus();
+      _activity.add(TransferStatus(pauseReason: pauseReason));
     }
   }
 
   /// Stops the current transfer, after a logout.
   void stop() {
+    _nextNetworkCheck?.cancel();
     _currentTransfer?.cancel();
     _failedFingerprints.clear();
     _isServerFull = false;
-    _status.add(const TransferStatus());
+    _activity.add(const TransferStatus());
   }
 
   void dispose() {
+    _nextNetworkCheck?.cancel();
     _currentTransfer?.cancel();
-    _status.close();
+    _activity.close();
   }
 
-  Future<void> _transferWaitingFiles() async {
-    if (!deviceFiles.isAvailable) return;
+  TransferInventory _takeInventory() {
+    return TransferInventory(
+      library: store.state,
+      failedFingerprints: _failedFingerprints,
+    );
+  }
+
+  /// Transfers the files that wait, one after the other. Returns why the last ones must still
+  /// wait, written for the user, or null when nothing holds them back.
+  Future<String?> _transferWaitingFiles() async {
+    if (!deviceFiles.isAvailable) return null;
     await store.ready;
 
     while (authManager.isAuthenticated) {
-      final pauseReason = await _findPauseReason();
-      if (pauseReason != null) {
-        _publishStatus(pauseReason: pauseReason);
-        return;
+      final track = _findNextTrack();
+      if (track == null) {
+        return _isServerFull ? 'Espace du serveur plein' : null;
+      }
+      if (await _mustWaitForWifi()) {
+        _nextNetworkCheck = Timer(_networkCheckInterval, wakeUp);
+        return 'En attente d\'un réseau Wi-Fi';
       }
 
-      final hasTransferred = await _transferNextFile();
-      if (!hasTransferred) return;
+      /* A file to send is on the device, a file to download is not there yet */
+      await (track.isStoredOnDevice ? _upload(track) : _download(track));
     }
+
+    return null;
   }
 
-  /// Transfers the next file: a file to send first, then a file to download. Returns false when
-  /// none waits.
-  Future<bool> _transferNextFile() async {
+  /// The track of the next file to transfer: the files to send go first, then the ones to download.
+  Track? _findNextTrack() {
     final settings = settingsRepository.settings;
+    final inventory = _takeInventory();
 
-    final trackToUpload = settings.isUploadEnabled && !_isServerFull
-        ? _findTracksToUpload().firstOrNull
-        : null;
-    if (trackToUpload != null) {
-      await _upload(trackToUpload);
-      return true;
-    }
+    final canUpload = settings.isUploadEnabled && !_isServerFull;
+    final trackToUpload = canUpload ? inventory.findNextUpload() : null;
+    if (trackToUpload != null) return trackToUpload;
 
-    final trackToDownload = settings.isDownloadEnabled
-        ? _findTracksToDownload().firstOrNull
-        : null;
-    if (trackToDownload != null) {
-      await _download(trackToDownload);
-      return true;
-    }
-
-    return false;
+    return settings.isDownloadEnabled ? inventory.findNextDownload() : null;
   }
 
-  /// Why the transfers must wait, written for the user. Null when they can go on.
-  Future<String?> _findPauseReason() async {
-    if (settingsRepository.settings.areMeteredTransfersAllowed) return null;
+  Future<bool> _mustWaitForWifi() async {
+    if (settingsRepository.settings.areMeteredTransfersAllowed) return false;
 
-    final isMetered = await networkMetering.isActiveNetworkMetered();
-    return isMetered ? 'En attente d\'un réseau Wi-Fi' : null;
-  }
-
-  Iterable<Track> _findTracksToUpload() {
-    return store.state.tracks.values.where((track) {
-      return track.localPath != null &&
-          !track.isUploaded &&
-          !track.isDeleted &&
-          track.isKnownByServer &&
-          track.fileSize <= Constantes.maximumUploadedFileSize &&
-          !_failedFingerprints.contains(track.fingerprint);
-    });
-  }
-
-  Iterable<Track> _findTracksToDownload() {
-    return store.state.tracks.values.where((track) {
-      return track.localPath == null &&
-          track.isUploaded &&
-          !track.isDeleted &&
-          !_failedFingerprints.contains(track.fingerprint);
-    });
+    return networkMetering.isActiveNetworkMetered();
   }
 
   Future<void> _upload(Track track) async {
@@ -192,7 +203,9 @@ class TransferService {
       return;
     }
 
-    _publishStatus(currentTrack: track, isCurrentUpload: true);
+    _activity.add(
+      TransferStatus(currentTitle: track.title, isCurrentUpload: true),
+    );
     await _runTransfer(track, (cancelToken) async {
       final serverTrack = await tracksApiClient.uploadTrackFile(
         TrackUpload(
@@ -209,7 +222,7 @@ class TransferService {
   }
 
   Future<void> _download(Track track) async {
-    _publishStatus(currentTrack: track, isCurrentUpload: false);
+    _activity.add(TransferStatus(currentTitle: track.title));
 
     await _runTransfer(track, (cancelToken) async {
       final finalPath = await deviceFiles.downloadPathOf(
@@ -288,28 +301,5 @@ class TransferService {
     final delay = Duration(seconds: seconds ?? 10);
 
     return delay > _maximumRetryDelay ? _maximumRetryDelay : delay;
-  }
-
-  void _publishStatus({
-    Track? currentTrack,
-    bool isCurrentUpload = false,
-    String? pauseReason,
-  }) {
-    final settings = settingsRepository.settings;
-
-    _status.add(
-      TransferStatus(
-        pendingUploadCount: settings.isUploadEnabled
-            ? _findTracksToUpload().length
-            : 0,
-        pendingDownloadCount: settings.isDownloadEnabled
-            ? _findTracksToDownload().length
-            : 0,
-        currentTitle: currentTrack?.title,
-        isCurrentUpload: isCurrentUpload,
-        pauseReason:
-            pauseReason ?? (_isServerFull ? 'Espace du serveur plein' : null),
-      ),
-    );
   }
 }

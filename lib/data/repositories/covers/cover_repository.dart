@@ -72,9 +72,13 @@ class CoverRepository {
     final cachedCover = _cache.read(key);
     if (cachedCover != null) return cachedCover.isEmpty ? null : cachedCover;
 
+    /* The braces matter: "() => _pendingLoads.remove(key)" would return the load it removes, and
+       the load would wait for itself forever */
     final cover = await (_pendingLoads[key] ??= _limiter
         .run(() => _readCover(track, size, canStream: canStream))
-        .whenComplete(() => _pendingLoads.remove(key)));
+        .whenComplete(() {
+          _pendingLoads.remove(key);
+        }));
 
     return cover == null || cover.isEmpty ? null : cover;
   }

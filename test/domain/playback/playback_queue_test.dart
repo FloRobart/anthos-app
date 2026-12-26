@@ -129,7 +129,74 @@ void main() {
     test('returns null when nothing was played before', () {
       final queue = startInOrder(const PlaybackSource.library());
 
+      expect(queue.hasPrevious(library), isFalse);
       expect(queue.moveToPrevious(library), isNull);
+    });
+
+    test('goes back through the last hundred tracks drawn at random, then plays them again in '
+        'the same order', () {
+      const goneBackCount = 100;
+      final queue = PlaybackQueue(
+        random: Random(4),
+      )..start(const PlaybackSource.library(), library, isShuffleEnabled: true);
+      final playedFingerprints = [
+        queue.currentFingerprint,
+        for (var move = 0; move < goneBackCount; move++)
+          queue.moveToNext(library),
+      ];
+
+      for (final fingerprint in playedFingerprints.reversed.skip(1)) {
+        expect(queue.hasPrevious(library), isTrue);
+        expect(queue.moveToPrevious(library), fingerprint);
+      }
+      expect(queue.hasPrevious(library), isFalse);
+
+      for (final fingerprint in playedFingerprints.skip(1)) {
+        expect(queue.moveToNext(library), fingerprint);
+      }
+    });
+
+    test('skips the tracks that cannot be played anymore', () {
+      final queue = startInOrder(const PlaybackSource.library())
+        ..moveToNext(library)
+        ..moveToNext(library);
+      final libraryWithoutB = buildTestLibrary([
+        buildTestTrack('a', title: 'A'),
+        buildTestTrack('c', title: 'C'),
+      ]);
+
+      expect(queue.moveToPrevious(libraryWithoutB), 'a');
+      expect(queue.hasPrevious(libraryWithoutB), isFalse);
+    });
+
+    test('forgets the tracks gone back over when another source starts, not the ones asked for', () {
+      final queue = startInOrder(const PlaybackSource.library())
+        ..moveToNext(library)
+        ..moveToNext(library)
+        ..moveToPrevious(library)
+        ..moveToPrevious(library)
+        ..addToUpNext(['d']);
+      expect(queue.snapshot.upNextFingerprints, ['b', 'c', 'd']);
+
+      queue.start(
+        const PlaybackSource.playlist('playlist'),
+        library,
+        firstFingerprint: 'e',
+      );
+
+      expect(queue.snapshot.upNextFingerprints, ['d']);
+      expect(queue.moveToPrevious(library), 'a');
+    });
+
+    test('keeps a track gone back over once the user asked for it', () {
+      final queue = startInOrder(const PlaybackSource.library())
+        ..moveToNext(library)
+        ..moveToPrevious(library)
+        ..removeFromUpNext(0)
+        ..playNext(['b'])
+        ..start(const PlaybackSource.playlist('playlist'), library);
+
+      expect(queue.snapshot.upNextFingerprints, ['b']);
     });
   });
 

@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@color/anthos_widget_cyan_translucent" />
-</shape>
+<!-- The button "−".
+     The mask is opaque: the light of a press would otherwise be as faint as the button -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/anthos_widget_press">
+    <item
+        android:id="@android:id/mask"
+        android:bottom="2dp"
+        android:left="2dp"
+        android:right="2dp"
+        android:top="2dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/anthos_widget_white" />
+        </shape>
+    </item>
+    <item
+        android:bottom="2dp"
+        android:left="2dp"
+        android:right="2dp"
+        android:top="2dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/anthos_widget_cyan_translucent" />
+        </shape>
+    </item>
+</ripple>

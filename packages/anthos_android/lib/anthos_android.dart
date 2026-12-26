@@ -3,32 +3,42 @@ import 'package:flutter/services.dart';
 /// What the home screen widget shows: the current track and its frequency.
 class AndroidWidgetState {
   const AndroidWidgetState({
-    required this.hasTrack,
+    required this.trackKey,
     required this.isPlaying,
+    required this.hasPrevious,
     required this.title,
     required this.artist,
-    required this.frequencyText,
+    required this.frequencyLevel,
+    required this.probability,
     required this.isMinimumFrequency,
     required this.isMaximumFrequency,
   });
 
-  final bool hasTrack;
+  /// What tells the current track from the others: the widget never shows the cover of another
+  /// track. Null when nothing was ever played.
+  final String? trackKey;
   final bool isPlaying;
+
+  /// Whether the button "previous" has a track to go back to: it is greyed out otherwise.
+  final bool hasPrevious;
   final String title;
   final String artist;
 
-  /// The frequency of the track, already written for the user: "Fréquence +3 · 4,2 %".
-  final String frequencyText;
+  /// The frequency of the track, already written for the user: "+3", and "4,2 %" of the draws.
+  final String frequencyLevel;
+  final String probability;
   final bool isMinimumFrequency;
   final bool isMaximumFrequency;
 
-  Map<String, Object> toMap() {
+  Map<String, Object?> toMap() {
     return {
-      'hasTrack': hasTrack,
+      'trackKey': trackKey,
       'isPlaying': isPlaying,
+      'hasPrevious': hasPrevious,
       'title': title,
       'artist': artist,
-      'frequencyText': frequencyText,
+      'frequencyLevel': frequencyLevel,
+      'probability': probability,
       'isMinimumFrequency': isMinimumFrequency,
       'isMaximumFrequency': isMaximumFrequency,
     };
@@ -37,22 +47,26 @@ class AndroidWidgetState {
   @override
   bool operator ==(Object other) {
     return other is AndroidWidgetState &&
-        other.hasTrack == hasTrack &&
+        other.trackKey == trackKey &&
         other.isPlaying == isPlaying &&
+        other.hasPrevious == hasPrevious &&
         other.title == title &&
         other.artist == artist &&
-        other.frequencyText == frequencyText &&
+        other.frequencyLevel == frequencyLevel &&
+        other.probability == probability &&
         other.isMinimumFrequency == isMinimumFrequency &&
         other.isMaximumFrequency == isMaximumFrequency;
   }
 
   @override
   int get hashCode => Object.hash(
-    hasTrack,
+    trackKey,
     isPlaying,
+    hasPrevious,
     title,
     artist,
-    frequencyText,
+    frequencyLevel,
+    probability,
     isMinimumFrequency,
     isMaximumFrequency,
   );
@@ -81,9 +95,16 @@ abstract final class AnthosAndroid {
     });
   }
 
-  /// Shows [state] on every home screen widget of Anthos.
-  static Future<void> updateWidget(AndroidWidgetState state) {
-    return _channel.invokeMethod<void>('updateWidget', state.toMap());
+  /// Shows [state] on every home screen widget of Anthos. [cover] is the image file of the cover of
+  /// its track: given once, the widget keeps it.
+  static Future<void> updateWidget(
+    AndroidWidgetState state, {
+    Uint8List? cover,
+  }) {
+    return _channel.invokeMethod<void>('updateWidget', {
+      ...state.toMap(),
+      'cover': cover,
+    });
   }
 
   /// Whether the current network is paid by the amount of data, like the mobile data. Without any

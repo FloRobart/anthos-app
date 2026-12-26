@@ -33,6 +33,6 @@ final syncStatusProvider = followedValueProvider<SyncStatus>(
 );
 
 final transferStatusProvider = followedValueProvider<TransferStatus>(
-  current: (ref) => const TransferStatus(),
+  current: (ref) => ref.watch(transferServiceProvider).status,
   changes: (ref) => ref.watch(transferServiceProvider).statusChanges,
 );
