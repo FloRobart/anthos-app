@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the layouts of the widget share: each layout only gives the sizes -->
+<resources>
+    <style name="AnthosWidgetButton">
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+
+    <style name="AnthosWidgetButton.Previous">
+        <item name="android:background">@drawable/anthos_widget_button_neutral</item>
+        <item name="android:contentDescription">@string/anthos_widget_previous</item>
+        <item name="android:src">@drawable/anthos_widget_ic_previous</item>
+    </style>
+
+    <style name="AnthosWidgetButton.PlayPause">
+        <item name="android:background">@drawable/anthos_widget_button_play</item>
+        <item name="android:contentDescription">@string/anthos_widget_play</item>
+        <item name="android:src">@drawable/anthos_widget_ic_play</item>
+    </style>
+
+    <style name="AnthosWidgetButton.Next">
+        <item name="android:background">@drawable/anthos_widget_button_neutral</item>
+        <item name="android:contentDescription">@string/anthos_widget_next</item>
+        <item name="android:src">@drawable/anthos_widget_ic_next</item>
+    </style>
+
+    <style name="AnthosWidgetButton.FrequencyDown">
+        <item name="android:background">@drawable/anthos_widget_button_down</item>
+        <item name="android:contentDescription">@string/anthos_widget_frequency_down</item>
+        <item name="android:src">@drawable/anthos_widget_ic_minus</item>
+    </style>
+
+    <style name="AnthosWidgetButton.FrequencyUp">
+        <item name="android:background">@drawable/anthos_widget_button_up</item>
+        <item name="android:contentDescription">@string/anthos_widget_frequency_up</item>
+        <item name="android:src">@drawable/anthos_widget_ic_plus</item>
+    </style>
+
+    <!-- The cover, as large as the height it is given: always square, never wider than its maximum -->
+    <style name="AnthosWidgetCover">
+        <item name="android:adjustViewBounds">true</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:src">@drawable/anthos_widget_cover_placeholder</item>
+    </style>
+
+    <style name="AnthosWidgetText">
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="AnthosWidgetText.Title">
+        <item name="android:text">@string/anthos_widget_default_title</item>
+        <item name="android:textColor">@color/anthos_widget_white</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="AnthosWidgetText.Artist">
+        <item name="android:text">@string/anthos_widget_default_subtitle</item>
+        <item name="android:textColor">@color/anthos_widget_lilac</item>
+    </style>
+
+    <style name="AnthosWidgetText.FrequencyLevel">
+        <item name="android:text">@string/anthos_widget_preview_level</item>
+        <item name="android:textColor">@color/anthos_widget_white</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="AnthosWidgetText.Probability">
+        <item name="android:text">@string/anthos_widget_preview_probability</item>
+        <item name="android:textColor">@color/anthos_widget_muted</item>
+    </style>
+</resources>

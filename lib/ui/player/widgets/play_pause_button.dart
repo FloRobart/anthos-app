@@ -17,6 +17,7 @@ class PlayPauseButton extends ConsumerWidget {
     final controller = ref.read(playbackControllerProvider);
     final icon = Icon(
       isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+      color: isLarge ? AnthosColors.white : null,
     );
     final tooltip = isPlaying ? 'Pause' : 'Lecture';
     final onPressed = isPlaying ? controller.pause : controller.play;
@@ -39,7 +40,6 @@ class PlayPauseButton extends ConsumerWidget {
         onPressed: onPressed,
         tooltip: tooltip,
         iconSize: 40,
-        color: AnthosColors.white,
         padding: const EdgeInsets.all(18),
         icon: icon,
       ),

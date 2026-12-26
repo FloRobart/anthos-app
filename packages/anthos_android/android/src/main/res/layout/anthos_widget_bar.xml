@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide but very low widget, as when the phone is held sideways: everything on one line, with the
+     track when there is room for it -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/anthos_widget_background"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp">
+
+    <LinearLayout
+        android:id="@+id/anthos_widget_open_app"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="6dp"
+        android:layout_weight="1"
+        android:contentDescription="@string/anthos_widget_open_app"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/anthos_widget_title"
+            style="@style/AnthosWidgetText.Title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/anthos_widget_artist"
+            style="@style/AnthosWidgetText.Artist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <include layout="@layout/anthos_widget_playback_buttons" />
+
+    <include layout="@layout/anthos_widget_frequency_buttons" />
+</LinearLayout>

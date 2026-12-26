@@ -1,4 +1,3 @@
-import 'package:anthos_app/data/services/audio/audio_providers.dart';
 import 'package:anthos_app/domain/models/tracks/track.dart';
 import 'package:anthos_app/domain/models/tracks/track_display.dart';
 import 'package:anthos_app/routing/routes.dart';
@@ -8,6 +7,7 @@ import 'package:anthos_app/ui/core/ui/widgets/cover_image.dart';
 import 'package:anthos_app/ui/core/view_models/playback_state.dart';
 import 'package:anthos_app/ui/player/widgets/play_pause_button.dart';
 import 'package:anthos_app/ui/player/widgets/playback_progress.dart';
+import 'package:anthos_app/ui/player/widgets/skip_buttons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -37,13 +37,13 @@ class MiniPlayer extends ConsumerWidget {
   }
 }
 
-class _MiniPlayerContent extends ConsumerWidget {
+class _MiniPlayerContent extends StatelessWidget {
   const _MiniPlayerContent({required this.track});
 
   final Track track;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Row(
@@ -71,15 +71,46 @@ class _MiniPlayerContent extends ConsumerWidget {
             ],
           ),
         ),
-        FavoriteButton(track: track, size: 22),
-        const PlayPauseButton(),
-        IconButton(
-          onPressed: ref.read(playbackControllerProvider).skipToNext,
-          tooltip: 'Titre suivant',
-          icon: const Icon(Icons.skip_next_rounded),
-        ),
+        _MiniPlayerButtons(track: track),
         const SizedBox(width: 4),
       ],
+    );
+  }
+}
+
+/// The buttons, a little closer to each other than elsewhere: on a small phone, four buttons of
+/// the usual width would leave almost no room for the title.
+class _MiniPlayerButtons extends StatelessWidget {
+  const _MiniPlayerButtons({required this.track});
+
+  final Track track;
+
+  @override
+  Widget build(BuildContext context) {
+    final buttonStyle =
+        IconButtonTheme.of(context).style ?? const ButtonStyle();
+
+    /* The empty tap stops the presses on a greyed out button, or between two buttons: they would
+       otherwise reach the mini player, and open the player */
+    return GestureDetector(
+      onTap: () {},
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      child: IconButtonTheme(
+        data: IconButtonThemeData(
+          style: buttonStyle.copyWith(
+            visualDensity: const VisualDensity(horizontal: -1),
+          ),
+        ),
+        child: Row(
+          children: [
+            FavoriteButton(track: track, size: 22),
+            const SkipPreviousButton(),
+            const PlayPauseButton(),
+            const SkipNextButton(),
+          ],
+        ),
+      ),
     );
   }
 }

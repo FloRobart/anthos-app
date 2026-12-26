@@ -33,6 +33,7 @@ class AnthosAndroidPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel.setMethodCallHandler(null)
         backgroundExecutor.shutdown()
+        ApplicationReadiness.onStopped()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -56,10 +57,20 @@ class AnthosAndroidPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         runInBackground(result) { CoverReader.readCover(path, maxSize) }
     }
 
+    /** Flutter sends the state of the widget as soon as it knows the current track: it is ready then. */
     private fun updateWidget(call: MethodCall, result: MethodChannel.Result) {
-        WidgetStateStore.save(context, WidgetState.fromArguments(call))
-        AnthosWidgetProvider.updateAllWidgets(context)
+        val state = WidgetState.fromArguments(call)
+        val cover = call.argument<ByteArray>("cover")
+        WidgetStateStore.save(context, state)
+        ApplicationReadiness.onReady()
         result.success(null)
+
+        if (state.trackKey == null || cover == null) {
+            AnthosWidgetProvider.updateAllWidgets(context)
+            return
+        }
+
+        WidgetCoverStore.save(context, state.trackKey, cover) { AnthosWidgetProvider.updateAllWidgets(context) }
     }
 
     /**

@@ -91,6 +91,9 @@ class PlaybackController {
 
   PlayableLibrary get _library => libraryReader.current;
 
+  /// Whether [ready] is complete: before that, the current track is not known yet.
+  bool get isReady => _isSessionRestored;
+
   /// The position in the current track of the queue. While it loads, the engine still holds the
   /// former track, whose position means nothing for this one.
   Duration get _currentTrackPosition {
@@ -114,6 +117,20 @@ class PlaybackController {
 
   /// A message for the user each time the playback gives up.
   Stream<String> get errors => _errors.stream;
+
+  /// The track that follows the current one, chosen in advance. Null when none does.
+  Track? get nextTrack {
+    final nextFingerprint =
+        queueSnapshot.upNextFingerprints.firstOrNull ??
+        queueSnapshot.nextSourceFingerprint;
+
+    return nextFingerprint == null
+        ? null
+        : _library.playableTrack(nextFingerprint);
+  }
+
+  /// Whether a track was played before the current one: "previous" goes back to it.
+  bool get hasPrevious => queue.hasPrevious(_library);
 
   /// The equalizer of the current player, on Android.
   AndroidEqualizer? get equalizer => engine.equalizer;
@@ -192,6 +209,7 @@ class PlaybackController {
     _onUserCommand();
 
     if (engine.currentFingerprint != null) {
+      _shouldPlay = true;
       engine.play();
       return;
     }
@@ -241,21 +259,32 @@ class PlaybackController {
     await _moveToNext(autoPlay: true);
   }
 
-  /// Starts the current track again, or goes back to the previous one at its very start.
+  /// Goes back to the track played before. A track already well started, or the first one played,
+  /// starts again instead.
   Future<void> skipToPrevious() async {
     await ready;
     _onUserCommand();
 
-    final previousFingerprint =
-        engine.position > Constantes.restartTrackThreshold
-        ? null
-        : queue.moveToPrevious(_library);
+    final isAtStartOfTrack =
+        _currentTrackPosition <= Constantes.restartTrackThreshold;
+    final previousFingerprint = isAtStartOfTrack
+        ? queue.moveToPrevious(_library)
+        : null;
     if (previousFingerprint == null) {
-      await seek(Duration.zero);
+      await _playCurrentTrackFromStart();
       return;
     }
 
     await _loadTrack(previousFingerprint, autoPlay: true);
+  }
+
+  /// Plays the current track from its start, even when it is paused: like "next", "previous"
+  /// always starts the playback, otherwise a press on the widget would show nothing.
+  Future<void> _playCurrentTrackFromStart() async {
+    if (queue.currentFingerprint == null) return;
+
+    await seek(Duration.zero);
+    await play();
   }
 
   /// Plays [source], from [firstFingerprint] or from its first track (in order) or a track drawn
@@ -602,8 +631,9 @@ class PlaybackController {
     final currentFingerprint = engine.currentFingerprint;
     if (currentFingerprint != null &&
         library.playableTrack(currentFingerprint) == null) {
-      /* The current track was hidden, or is out of reach: the next one starts */
-      unawaited(_moveToNext(autoPlay: _shouldPlay));
+      /* The current track was hidden, or is out of reach: the next one plays, or stays paused like
+         it. The system also pauses the engine by itself, as when a headset is unplugged */
+      unawaited(_moveToNext(autoPlay: engine.isPlaying));
       return;
     }
 

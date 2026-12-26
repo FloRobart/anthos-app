@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
@@ -11,76 +12,132 @@ import android.view.View
 import android.widget.RemoteViews
 
 /**
- * Builds the views of the widget for its size: three buttons when it is small, the title of the
- * track when it is wide, and its frequency as well when it is tall.
+ * Builds the views of the widget for its size: from a few buttons to the cover, the texts and the
+ * frequency of the track. The button of [litCommand] is lit: the user has just pressed it.
+ *
+ * The launcher applies these views on those it already shows: each property is set in every case,
+ * otherwise the former value would stay.
  */
-class WidgetViewsBuilder(private val context: Context, private val state: WidgetState) {
+class WidgetViewsBuilder(
+    private val context: Context,
+    private val state: WidgetState,
+    private val cover: Bitmap?,
+    private val litCommand: WidgetCommand?,
+) {
+    private val layouts = WidgetLayouts(context.resources.configuration.fontScale)
+
+    /* Each intent is a call to Android: built once, they are shared by all the looks of the widget */
+    private val openApplicationIntent = buildOpenApplicationIntent()
+    private val commandIntents = WidgetCommand.entries.associateWith { buildCommandIntent(it) }
 
     fun build(options: Bundle): RemoteViews {
         /* Android 12 and later choose by themselves the layout that fits, even while resizing */
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            return RemoteViews(
-                mapOf(
-                    SizeF(COMPACT_MIN_WIDTH_DP, COMPACT_MIN_HEIGHT_DP) to buildViews(R.layout.anthos_widget_compact),
-                    SizeF(WIDE_MIN_WIDTH_DP, COMPACT_MIN_HEIGHT_DP) to buildViews(R.layout.anthos_widget_wide),
-                    SizeF(WIDE_MIN_WIDTH_DP, TALL_MIN_HEIGHT_DP) to buildViews(R.layout.anthos_widget_large),
-                ),
-            )
+            return RemoteViews(layouts.all.associate { SizeF(it.minWidth, it.minHeight) to buildViews(it) })
         }
 
-        return buildViews(chooseLayoutForSize(options))
+        return buildViewsForEachOrientation(options)
     }
 
-    private fun chooseLayoutForSize(options: Bundle): Int {
-        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
-        if (width < WIDE_MIN_WIDTH_DP) return R.layout.anthos_widget_compact
-        if (height < TALL_MIN_HEIGHT_DP) return R.layout.anthos_widget_wide
-        return R.layout.anthos_widget_large
+    /** Android 11 and older only choose between two layouts: for a phone on its side, and for a phone upright. */
+    private fun buildViewsForEachOrientation(options: Bundle): RemoteViews {
+        val landscapeLayout = layouts.findClosest(
+            width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, DEFAULT_WIDTH_DP),
+            height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, DEFAULT_HEIGHT_DP),
+        )
+        val portraitLayout = layouts.findClosest(
+            width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, DEFAULT_WIDTH_DP),
+            height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, DEFAULT_HEIGHT_DP),
+        )
+        return RemoteViews(buildViews(landscapeLayout), buildViews(portraitLayout))
     }
 
-    private fun buildViews(layoutId: Int): RemoteViews {
-        val views = RemoteViews(context.packageName, layoutId)
-        bindPlaybackButtons(views)
-        bindFrequencyButtons(views)
-        bindTrackTexts(views)
+    /** RemoteViews ignores the views that a layout does not have. */
+    private fun buildViews(layout: WidgetLayout): RemoteViews {
+        val views = RemoteViews(context.packageName, layout.layoutId)
+        hideViewsWithoutRoom(views, layout)
+        bindTrack(views)
+        bindFrequency(views)
+        bindPlayPauseIcon(views)
+        WidgetButton.entries.forEach { bindButton(views, it) }
         return views
     }
 
-    private fun bindPlaybackButtons(views: RemoteViews) {
-        val playPauseIcon = if (state.isPlaying) R.drawable.anthos_widget_ic_pause else R.drawable.anthos_widget_ic_play
-        val playPauseLabel = if (state.isPlaying) R.string.anthos_widget_pause else R.string.anthos_widget_play
-        views.setImageViewResource(R.id.anthos_widget_play_pause, playPauseIcon)
-        views.setContentDescription(R.id.anthos_widget_play_pause, context.getString(playPauseLabel))
-        views.setOnClickPendingIntent(R.id.anthos_widget_play_pause, buildCommandIntent(WidgetCommand.PLAY_PAUSE))
-        views.setOnClickPendingIntent(R.id.anthos_widget_next, buildCommandIntent(WidgetCommand.NEXT))
+    private fun hideViewsWithoutRoom(views: RemoteViews, layout: WidgetLayout) {
+        for (viewId in OPTIONAL_VIEW_IDS) {
+            views.setViewVisibility(viewId, if (viewId in layout.hiddenViewIds) View.GONE else View.VISIBLE)
+        }
+
+        /* Without any track, this line would only push the buttons down */
+        if (!state.hasTrack) views.setViewVisibility(R.id.anthos_widget_frequency_line, View.GONE)
     }
 
-    private fun bindFrequencyButtons(views: RemoteViews) {
-        views.setOnClickPendingIntent(R.id.anthos_widget_frequency_up, buildCommandIntent(WidgetCommand.FREQUENCY_UP))
-        views.setOnClickPendingIntent(R.id.anthos_widget_frequency_down, buildCommandIntent(WidgetCommand.FREQUENCY_DOWN))
-
-        /* A bound reached is shown faded: the button does nothing more */
-        views.setInt(R.id.anthos_widget_frequency_up, "setImageAlpha", buttonAlpha(!state.isMaximumFrequency))
-        views.setInt(R.id.anthos_widget_frequency_down, "setImageAlpha", buttonAlpha(!state.isMinimumFrequency))
-    }
-
-    /** The texts of the wide and tall layouts. The compact layout has none of these views, which RemoteViews ignores. */
-    private fun bindTrackTexts(views: RemoteViews) {
+    private fun bindTrack(views: RemoteViews) {
         val title = if (state.hasTrack) state.title else context.getString(R.string.anthos_widget_default_title)
         val subtitle = if (state.hasTrack) state.artist else context.getString(R.string.anthos_widget_default_subtitle)
         views.setTextViewText(R.id.anthos_widget_title, title)
         views.setTextViewText(R.id.anthos_widget_artist, subtitle)
-        views.setTextViewText(R.id.anthos_widget_frequency, state.frequencyText)
-        views.setViewVisibility(R.id.anthos_widget_frequency, if (state.hasTrack) View.VISIBLE else View.GONE)
-        views.setImageViewResource(R.id.anthos_widget_app_icon, context.applicationInfo.icon)
-        views.setOnClickPendingIntent(R.id.anthos_widget_open_app, buildOpenApplicationIntent())
+        views.setOnClickPendingIntent(R.id.anthos_widget_open_app, openApplicationIntent)
+
+        if (cover == null) {
+            views.setImageViewResource(R.id.anthos_widget_cover, R.drawable.anthos_widget_cover_placeholder)
+            return
+        }
+
+        views.setImageViewBitmap(R.id.anthos_widget_cover, cover)
     }
 
-    private fun buttonAlpha(isEnabled: Boolean): Int = if (isEnabled) ENABLED_ALPHA else DISABLED_ALPHA
+    /** Just after a press on "−" or "+", the level takes the color of the button: the eye finds what changed. */
+    private fun bindFrequency(views: RemoteViews) {
+        val levelColorId = when (litCommand) {
+            WidgetCommand.FREQUENCY_DOWN -> R.color.anthos_widget_cyan
+            WidgetCommand.FREQUENCY_UP -> R.color.anthos_widget_magenta
+            else -> R.color.anthos_widget_white
+        }
+        views.setTextViewText(R.id.anthos_widget_frequency_level, state.frequencyLevel)
+        views.setTextColor(R.id.anthos_widget_frequency_level, context.getColor(levelColorId))
+        views.setTextViewText(R.id.anthos_widget_probability, state.probability)
+        views.setViewVisibility(
+            R.id.anthos_widget_probability,
+            if (state.probability.isEmpty()) View.GONE else View.VISIBLE,
+        )
+    }
 
+    private fun bindPlayPauseIcon(views: RemoteViews) {
+        val icon = if (state.isPlaying) R.drawable.anthos_widget_ic_pause else R.drawable.anthos_widget_ic_play
+        val label = if (state.isPlaying) R.string.anthos_widget_pause else R.string.anthos_widget_play
+        views.setImageViewResource(R.id.anthos_widget_play_pause, icon)
+        views.setContentDescription(R.id.anthos_widget_play_pause, context.getString(label))
+    }
+
+    /** A button that has nothing to do is faded and ignores the presses, once its light is over. */
+    private fun bindButton(views: RemoteViews, button: WidgetButton) {
+        val isLit = button.command == litCommand
+        val isEnabled = isEnabled(button.command)
+        val iconColorId = if (isLit) button.litIconColorId else button.iconColorId
+        val iconAlpha = if (isLit || isEnabled) ENABLED_ALPHA else DISABLED_ALPHA
+
+        views.setInt(button.viewId, "setBackgroundResource", if (isLit) button.litBackgroundId else button.backgroundId)
+        views.setInt(button.viewId, "setColorFilter", context.getColor(iconColorId))
+        views.setInt(button.viewId, "setImageAlpha", iconAlpha)
+        views.setBoolean(button.viewId, "setEnabled", isEnabled)
+        views.setOnClickPendingIntent(button.viewId, commandIntents[button.command])
+    }
+
+    private fun isEnabled(command: WidgetCommand): Boolean {
+        return when (command) {
+            WidgetCommand.PREVIOUS -> state.hasPrevious
+            WidgetCommand.FREQUENCY_DOWN -> state.hasTrack && !state.isMinimumFrequency
+            WidgetCommand.FREQUENCY_UP -> state.hasTrack && !state.isMaximumFrequency
+            WidgetCommand.PLAY_PAUSE, WidgetCommand.NEXT -> true
+        }
+    }
+
+    /** The user waits for the answer: Android delivers the press before the broadcasts of the background. */
     private fun buildCommandIntent(command: WidgetCommand): PendingIntent {
-        val intent = Intent(context, WidgetActionReceiver::class.java).setAction(command.action)
+        val intent = Intent(context, WidgetActionReceiver::class.java)
+            .setAction(command.action)
+            .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         return PendingIntent.getBroadcast(context, command.requestCode, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
@@ -90,29 +147,21 @@ class WidgetViewsBuilder(private val context: Context, private val state: Widget
     }
 
     private companion object {
-        /* Sizes in dp from which a layout is used: about two cells wide, four cells wide, two cells
-           tall. The tall layout needs about 145 dp: a widget one cell tall, up to about 110 dp on
-           large phones, keeps the wide layout instead of cutting the buttons */
-        const val COMPACT_MIN_WIDTH_DP = 100f
-        const val COMPACT_MIN_HEIGHT_DP = 40f
-        const val WIDE_MIN_WIDTH_DP = 250f
-        const val TALL_MIN_HEIGHT_DP = 150f
+        /* The views that some sizes have no room for */
+        val OPTIONAL_VIEW_IDS = setOf(
+            R.id.anthos_widget_open_app,
+            R.id.anthos_widget_cover,
+            R.id.anthos_widget_artist,
+            R.id.anthos_widget_frequency_line,
+        )
+
+        /* About four cells by one, the size of a new widget: some launchers do not tell its size at once */
+        const val DEFAULT_WIDTH_DP = 276
+        const val DEFAULT_HEIGHT_DP = 102
 
         const val ENABLED_ALPHA = 255
         const val DISABLED_ALPHA = 80
 
         const val OPEN_APPLICATION_REQUEST_CODE = 100
-    }
-}
-
-/** The commands of the buttons of the widget. */
-enum class WidgetCommand(val action: String, val requestCode: Int) {
-    PLAY_PAUSE("fr.florobart.anthos.widget.PLAY_PAUSE", 1),
-    NEXT("fr.florobart.anthos.widget.NEXT", 2),
-    FREQUENCY_UP("fr.florobart.anthos.widget.FREQUENCY_UP", 3),
-    FREQUENCY_DOWN("fr.florobart.anthos.widget.FREQUENCY_DOWN", 4);
-
-    companion object {
-        fun fromAction(action: String?): WidgetCommand? = entries.firstOrNull { it.action == action }
     }
 }

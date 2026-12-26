@@ -1,7 +1,9 @@
 import 'dart:ui';
 
 import 'package:anthos_app/data/services/audio/anthos_audio_handler.dart';
+import 'package:anthos_app/data/services/audio/ordered_audio_service_platform.dart';
 import 'package:audio_service/audio_service.dart';
+import 'package:audio_service_platform_interface/audio_service_platform_interface.dart';
 import 'package:flutter/foundation.dart';
 
 /* Android Auto shows the folders and the tracks as lists, and offers its search */
@@ -15,10 +17,11 @@ const Map<String, dynamic> _androidAutoRootExtras = {
 /// Registers the playback with the system: the notification, the lock screen and Android Auto on
 /// Android, the media keys on the web. The computers play without it.
 Future<void> startAudioService(AnthosAudioHandler handler) async {
-  final hasSystemPlayback =
-      kIsWeb || defaultTargetPlatform == TargetPlatform.android;
+  final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  final hasSystemPlayback = kIsWeb || isAndroid;
   if (!hasSystemPlayback) return;
 
+  if (isAndroid) AudioServicePlatform.instance = OrderedAudioServicePlatform();
   try {
     await AudioService.init(
       builder: () => handler,

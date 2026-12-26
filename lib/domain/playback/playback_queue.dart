@@ -51,6 +51,7 @@ class PlaybackQueue {
     String? firstFingerprint,
     bool? isShuffleEnabled,
   }) {
+    _removeRewoundTracks();
     _snapshot = _snapshot.copyWith(
       source: newSource,
       isShuffleEnabled: isShuffleEnabled ?? _snapshot.isShuffleEnabled,
@@ -84,7 +85,7 @@ class PlaybackQueue {
 
     final upNext = _snapshot.upNextFingerprints;
     _snapshot = upNext.isNotEmpty
-        ? _snapshot.copyWith(upNextFingerprints: upNext.sublist(1))
+        ? _buildSnapshotWithUpNext(upNext.sublist(1))
         : _snapshot.copyWith(
             nextSourceFingerprint: null,
             lastSourceFingerprint: nextFingerprint,
@@ -92,6 +93,13 @@ class PlaybackQueue {
 
     _moveTo(nextFingerprint);
     return nextFingerprint;
+  }
+
+  /// Whether a track was played before the current one: [moveToPrevious] goes back to it.
+  bool hasPrevious(PlayableLibrary library) {
+    return _snapshot.historyFingerprints.any(
+      (fingerprint) => library.playableTrack(fingerprint) != null,
+    );
   }
 
   /// Moves back to the track played before. The current track goes first in "À suivre", so that
@@ -109,6 +117,10 @@ class PlaybackQueue {
     _snapshot = _snapshot.copyWith(
       currentFingerprint: previousFingerprint,
       historyFingerprints: history,
+      rewoundFingerprints: [
+        ?currentFingerprint,
+        ..._snapshot.rewoundFingerprints,
+      ],
       upNextFingerprints: [
         ?currentFingerprint,
         ..._snapshot.upNextFingerprints,
@@ -122,9 +134,7 @@ class PlaybackQueue {
     final upNext = _snapshot.upNextFingerprints;
     if (index < 0 || index >= upNext.length) return null;
 
-    _snapshot = _snapshot.copyWith(
-      upNextFingerprints: upNext.sublist(index + 1),
-    );
+    _setUpNext(upNext.sublist(index + 1));
     _moveTo(upNext[index]);
     return upNext[index];
   }
@@ -280,9 +290,32 @@ class PlaybackQueue {
   }
 
   void _setUpNext(List<String> upNext) {
-    _snapshot = _snapshot.copyWith(
+    _snapshot = _buildSnapshotWithUpNext(upNext);
+  }
+
+  /// The queue with another "À suivre". A track that left it is not a track put back by "previous"
+  /// anymore: asked for again by the user, it is theirs.
+  QueueSnapshot _buildSnapshotWithUpNext(List<String> upNext) {
+    final remainingFingerprints = [...upNext];
+
+    return _snapshot.copyWith(
       upNextFingerprints: List.unmodifiable(upNext),
+      rewoundFingerprints: [
+        for (final fingerprint in _snapshot.rewoundFingerprints)
+          if (remainingFingerprints.remove(fingerprint)) fingerprint,
+      ],
     );
+  }
+
+  /// Removes from "À suivre" the tracks put back there by "previous", and keeps the ones the user
+  /// asked for.
+  void _removeRewoundTracks() {
+    final rewoundFingerprints = [..._snapshot.rewoundFingerprints];
+
+    _setUpNext([
+      for (final fingerprint in _snapshot.upNextFingerprints)
+        if (!rewoundFingerprints.remove(fingerprint)) fingerprint,
+    ]);
   }
 
   /// Removes from "À suivre" the tracks that cannot be played anymore: hidden, or out of reach.

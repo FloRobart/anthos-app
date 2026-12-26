@@ -37,6 +37,16 @@ String describeFrequency(int level, double? probability) {
   return '$levelText · ${formatProbability(probability)}';
 }
 
+/// The frequency a press on "−" or "+" has just given, which says when a bound is reached:
+/// "Fréquence +4 · 5,1 %", "Fréquence +20 · maximum".
+String describeNewFrequency(int level, double? probability) {
+  final levelText = 'Fréquence ${formatWeightLevel(level)}';
+  if (WeightLevel.isMaximum(level)) return '$levelText · maximum';
+  if (WeightLevel.isMinimum(level)) return '$levelText · minimum';
+
+  return describeFrequency(level, probability);
+}
+
 String _formatDecimal(double value, int decimals) {
   return value.toStringAsFixed(decimals).replaceAll('.', ',');
 }

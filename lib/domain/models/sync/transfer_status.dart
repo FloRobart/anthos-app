@@ -1,3 +1,4 @@
+import 'package:anthos_app/domain/models/sync/transfer_progress.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'transfer_status.freezed.dart';
@@ -8,8 +9,11 @@ abstract class TransferStatus with _$TransferStatus {
   const TransferStatus._();
 
   const factory TransferStatus({
-    @Default(0) int pendingUploadCount,
-    @Default(0) int pendingDownloadCount,
+    /// The files of this device, sent to the server.
+    @Default(TransferProgress()) TransferProgress uploads,
+
+    /// The files of the other devices, downloaded on this one.
+    @Default(TransferProgress()) TransferProgress downloads,
 
     /// Title of the track being transferred, null when none is.
     String? currentTitle,
@@ -19,5 +23,8 @@ abstract class TransferStatus with _$TransferStatus {
     String? pauseReason,
   }) = _TransferStatus;
 
-  bool get isIdle => currentTitle == null;
+  bool get hasWaitingFiles =>
+      uploads.hasWaitingFiles || downloads.hasWaitingFiles;
+
+  bool get isComplete => uploads.isComplete && downloads.isComplete;
 }

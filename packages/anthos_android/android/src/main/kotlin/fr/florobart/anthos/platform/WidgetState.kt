@@ -3,24 +3,34 @@ package fr.florobart.anthos.platform
 import android.content.Context
 import io.flutter.plugin.common.MethodCall
 
-/** What the home screen widget shows: the current track and its frequency. */
+/**
+ * What the home screen widget shows: the current track and its frequency. [trackKey] tells the track
+ * from the others, null when nothing was ever played.
+ */
 data class WidgetState(
-    val hasTrack: Boolean,
+    val trackKey: String?,
     val isPlaying: Boolean,
+    val hasPrevious: Boolean,
     val title: String,
     val artist: String,
-    val frequencyText: String,
+    val frequencyLevel: String,
+    val probability: String,
     val isMinimumFrequency: Boolean,
     val isMaximumFrequency: Boolean,
 ) {
+    val hasTrack: Boolean
+        get() = trackKey != null
+
     companion object {
         fun fromArguments(call: MethodCall): WidgetState {
             return WidgetState(
-                hasTrack = call.argument<Boolean>("hasTrack") ?: false,
+                trackKey = call.argument<String>("trackKey"),
                 isPlaying = call.argument<Boolean>("isPlaying") ?: false,
+                hasPrevious = call.argument<Boolean>("hasPrevious") ?: false,
                 title = call.argument<String>("title") ?: "",
                 artist = call.argument<String>("artist") ?: "",
-                frequencyText = call.argument<String>("frequencyText") ?: "",
+                frequencyLevel = call.argument<String>("frequencyLevel") ?: "",
+                probability = call.argument<String>("probability") ?: "",
                 isMinimumFrequency = call.argument<Boolean>("isMinimumFrequency") ?: false,
                 isMaximumFrequency = call.argument<Boolean>("isMaximumFrequency") ?: false,
             )
@@ -45,10 +55,12 @@ object WidgetStateStore {
 
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putBoolean("hasTrack", state.hasTrack)
+            .putString("trackKey", state.trackKey)
+            .putBoolean("hasPrevious", state.hasPrevious)
             .putString("title", state.title)
             .putString("artist", state.artist)
-            .putString("frequencyText", state.frequencyText)
+            .putString("frequencyLevel", state.frequencyLevel)
+            .putString("probability", state.probability)
             .putBoolean("isMinimumFrequency", state.isMinimumFrequency)
             .putBoolean("isMaximumFrequency", state.isMaximumFrequency)
             .apply()
@@ -57,11 +69,13 @@ object WidgetStateStore {
     fun read(context: Context): WidgetState {
         val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         return WidgetState(
-            hasTrack = preferences.getBoolean("hasTrack", false),
+            trackKey = preferences.getString("trackKey", null),
             isPlaying = isPlaying,
+            hasPrevious = preferences.getBoolean("hasPrevious", false),
             title = preferences.getString("title", null) ?: "",
             artist = preferences.getString("artist", null) ?: "",
-            frequencyText = preferences.getString("frequencyText", null) ?: "",
+            frequencyLevel = preferences.getString("frequencyLevel", null) ?: "",
+            probability = preferences.getString("probability", null) ?: "",
             isMinimumFrequency = preferences.getBoolean("isMinimumFrequency", false),
             isMaximumFrequency = preferences.getBoolean("isMaximumFrequency", false),
         )
