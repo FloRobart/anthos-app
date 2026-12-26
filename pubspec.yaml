@@ -8,7 +8,7 @@ publish_to: 'none'
 # A version number is three numbers separated by dots, like 1.2.43
 # followed by an optional build number separated by a +.
 # In Android, build-name is used as versionName while build-number used as versionCode.
-version: 1.0.1+1000001
+version: 1.1.0+1001000
 
 # Exact versions: the CI and the Dockerfile install this Flutter version, so that every build
 # uses the same one (see github-ci/flutter/README.md)
