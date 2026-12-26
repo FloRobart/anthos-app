@@ -5,6 +5,11 @@ import 'package:flutter/material.dart';
 const String _bodyFontFamily = 'Inter';
 const FontWeight _titleWeight = FontWeight.w600;
 
+/* The same light on every kind of button during a press */
+const WidgetStateProperty<Color?> _pressOverlay = WidgetStateProperty.fromMap({
+  WidgetState.pressed: AnthosColors.pressHighlight,
+});
+
 /// The theme of the application: dark, on the midnight blue of the charter.
 abstract final class AppTheme {
   static ThemeData build() {
@@ -73,12 +78,21 @@ abstract final class AppTheme {
         overlayColor: Color(0x33FF2E74),
         trackHeight: 4,
       ),
+      iconButtonTheme: const IconButtonThemeData(
+        style: ButtonStyle(overlayColor: _pressOverlay),
+      ),
+      textButtonTheme: const TextButtonThemeData(
+        style: ButtonStyle(overlayColor: _pressOverlay),
+      ),
+      outlinedButtonTheme: const OutlinedButtonThemeData(
+        style: ButtonStyle(overlayColor: _pressOverlay),
+      ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size(48, 48),
           shape: const StadiumBorder(),
           textStyle: const TextStyle(fontWeight: _titleWeight, fontSize: 15),
-        ),
+        ).copyWith(overlayColor: _pressOverlay),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -86,7 +100,7 @@ abstract final class AppTheme {
           foregroundColor: AnthosColors.white,
           shape: const StadiumBorder(),
           textStyle: const TextStyle(fontWeight: _titleWeight, fontSize: 15),
-        ),
+        ).copyWith(overlayColor: _pressOverlay),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

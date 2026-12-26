@@ -22,6 +22,10 @@ abstract final class AnthosColors {
   static const Color outline = Color(0xFF4A3D74);
   static const Color outlineVariant = Color(0xFF2E2350);
 
+  /// The light on a button during a press. The one of Material, three times weaker, hardly shows
+  /// on the midnight blue: the user would not know whether their press counted.
+  static const Color pressHighlight = Color(0x4DFFFFFF);
+
   /// The gradient of the logo, on the main buttons.
   static const LinearGradient brandGradient = LinearGradient(
     begin: Alignment.topLeft,

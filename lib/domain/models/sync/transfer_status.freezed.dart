@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TransferStatus {
 
- int get pendingUploadCount; int get pendingDownloadCount;/// Title of the track being transferred, null when none is.
+/// The files of this device, sent to the server.
+ TransferProgress get uploads;/// The files of the other devices, downloaded on this one.
+ TransferProgress get downloads;/// Title of the track being transferred, null when none is.
  String? get currentTitle; bool get isCurrentUpload;/// Why the transfers wait, written for the user: no Wi-Fi, server full...
  String? get pauseReason;
 /// Create a copy of TransferStatus
@@ -29,20 +31,20 @@ $TransferStatusCopyWith<TransferStatus> get copyWith => _$TransferStatusCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as TransferStatus;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransferStatus&&(identical(other.pendingUploadCount, _this.pendingUploadCount) || other.pendingUploadCount == _this.pendingUploadCount)&&(identical(other.pendingDownloadCount, _this.pendingDownloadCount) || other.pendingDownloadCount == _this.pendingDownloadCount)&&(identical(other.currentTitle, _this.currentTitle) || other.currentTitle == _this.currentTitle)&&(identical(other.isCurrentUpload, _this.isCurrentUpload) || other.isCurrentUpload == _this.isCurrentUpload)&&(identical(other.pauseReason, _this.pauseReason) || other.pauseReason == _this.pauseReason));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransferStatus&&(identical(other.uploads, _this.uploads) || other.uploads == _this.uploads)&&(identical(other.downloads, _this.downloads) || other.downloads == _this.downloads)&&(identical(other.currentTitle, _this.currentTitle) || other.currentTitle == _this.currentTitle)&&(identical(other.isCurrentUpload, _this.isCurrentUpload) || other.isCurrentUpload == _this.isCurrentUpload)&&(identical(other.pauseReason, _this.pauseReason) || other.pauseReason == _this.pauseReason));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TransferStatus;
-  return Object.hash(runtimeType,_this.pendingUploadCount,_this.pendingDownloadCount,_this.currentTitle,_this.isCurrentUpload,_this.pauseReason);
+  return Object.hash(runtimeType,_this.uploads,_this.downloads,_this.currentTitle,_this.isCurrentUpload,_this.pauseReason);
 }
 
 @override
 String toString() {
   final _this = this as TransferStatus;
-  return 'TransferStatus(pendingUploadCount: ${_this.pendingUploadCount}, pendingDownloadCount: ${_this.pendingDownloadCount}, currentTitle: ${_this.currentTitle}, isCurrentUpload: ${_this.isCurrentUpload}, pauseReason: ${_this.pauseReason})';
+  return 'TransferStatus(uploads: ${_this.uploads}, downloads: ${_this.downloads}, currentTitle: ${_this.currentTitle}, isCurrentUpload: ${_this.isCurrentUpload}, pauseReason: ${_this.pauseReason})';
 }
 
 
@@ -53,11 +55,11 @@ abstract mixin class $TransferStatusCopyWith<$Res>  {
   factory $TransferStatusCopyWith(TransferStatus value, $Res Function(TransferStatus) _then) = _$TransferStatusCopyWithImpl;
 @useResult
 $Res call({
- int pendingUploadCount, int pendingDownloadCount, String? currentTitle, bool isCurrentUpload, String? pauseReason
+ TransferProgress uploads, TransferProgress downloads, String? currentTitle, bool isCurrentUpload, String? pauseReason
 });
 
 
-
+$TransferProgressCopyWith<$Res> get uploads;$TransferProgressCopyWith<$Res> get downloads;
 
 }
 /// @nodoc
@@ -70,17 +72,35 @@ class _$TransferStatusCopyWithImpl<$Res>
 
 /// Create a copy of TransferStatus
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? pendingUploadCount = null,Object? pendingDownloadCount = null,Object? currentTitle = freezed,Object? isCurrentUpload = null,Object? pauseReason = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? uploads = null,Object? downloads = null,Object? currentTitle = freezed,Object? isCurrentUpload = null,Object? pauseReason = freezed,}) {
   return _then(TransferStatus(
-pendingUploadCount: null == pendingUploadCount ? _self.pendingUploadCount : pendingUploadCount // ignore: cast_nullable_to_non_nullable
-as int,pendingDownloadCount: null == pendingDownloadCount ? _self.pendingDownloadCount : pendingDownloadCount // ignore: cast_nullable_to_non_nullable
-as int,currentTitle: freezed == currentTitle ? _self.currentTitle : currentTitle // ignore: cast_nullable_to_non_nullable
+uploads: null == uploads ? _self.uploads : uploads // ignore: cast_nullable_to_non_nullable
+as TransferProgress,downloads: null == downloads ? _self.downloads : downloads // ignore: cast_nullable_to_non_nullable
+as TransferProgress,currentTitle: freezed == currentTitle ? _self.currentTitle : currentTitle // ignore: cast_nullable_to_non_nullable
 as String?,isCurrentUpload: null == isCurrentUpload ? _self.isCurrentUpload : isCurrentUpload // ignore: cast_nullable_to_non_nullable
 as bool,pauseReason: freezed == pauseReason ? _self.pauseReason : pauseReason // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
-
+/// Create a copy of TransferStatus
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TransferProgressCopyWith<$Res> get uploads {
+  
+  return $TransferProgressCopyWith<$Res>(_self.uploads, (value) {
+    return _then(_self.copyWith(uploads: value));
+  });
+}/// Create a copy of TransferStatus
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TransferProgressCopyWith<$Res> get downloads {
+  
+  return $TransferProgressCopyWith<$Res>(_self.downloads, (value) {
+    return _then(_self.copyWith(downloads: value));
+  });
+}
 }
 
 
@@ -162,10 +182,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int pendingUploadCount,  int pendingDownloadCount,  String? currentTitle,  bool isCurrentUpload,  String? pauseReason)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TransferProgress uploads,  TransferProgress downloads,  String? currentTitle,  bool isCurrentUpload,  String? pauseReason)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransferStatus() when $default != null:
-return $default(_that.pendingUploadCount,_that.pendingDownloadCount,_that.currentTitle,_that.isCurrentUpload,_that.pauseReason);case _:
+return $default(_that.uploads,_that.downloads,_that.currentTitle,_that.isCurrentUpload,_that.pauseReason);case _:
   return orElse();
 
 }
@@ -183,10 +203,10 @@ return $default(_that.pendingUploadCount,_that.pendingDownloadCount,_that.curren
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int pendingUploadCount,  int pendingDownloadCount,  String? currentTitle,  bool isCurrentUpload,  String? pauseReason)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TransferProgress uploads,  TransferProgress downloads,  String? currentTitle,  bool isCurrentUpload,  String? pauseReason)  $default,) {final _that = this;
 switch (_that) {
 case _TransferStatus():
-return $default(_that.pendingUploadCount,_that.pendingDownloadCount,_that.currentTitle,_that.isCurrentUpload,_that.pauseReason);case _:
+return $default(_that.uploads,_that.downloads,_that.currentTitle,_that.isCurrentUpload,_that.pauseReason);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +223,10 @@ return $default(_that.pendingUploadCount,_that.pendingDownloadCount,_that.curren
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int pendingUploadCount,  int pendingDownloadCount,  String? currentTitle,  bool isCurrentUpload,  String? pauseReason)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TransferProgress uploads,  TransferProgress downloads,  String? currentTitle,  bool isCurrentUpload,  String? pauseReason)?  $default,) {final _that = this;
 switch (_that) {
 case _TransferStatus() when $default != null:
-return $default(_that.pendingUploadCount,_that.pendingDownloadCount,_that.currentTitle,_that.isCurrentUpload,_that.pauseReason);case _:
+return $default(_that.uploads,_that.downloads,_that.currentTitle,_that.isCurrentUpload,_that.pauseReason);case _:
   return null;
 
 }
@@ -218,11 +238,13 @@ return $default(_that.pendingUploadCount,_that.pendingDownloadCount,_that.curren
 
 
 class _TransferStatus extends TransferStatus {
-  const _TransferStatus({this.pendingUploadCount = 0, this.pendingDownloadCount = 0, this.currentTitle, this.isCurrentUpload = false, this.pauseReason}): super._();
+  const _TransferStatus({this.uploads = const TransferProgress(), this.downloads = const TransferProgress(), this.currentTitle, this.isCurrentUpload = false, this.pauseReason}): super._();
   
 
-@override@JsonKey() final  int pendingUploadCount;
-@override@JsonKey() final  int pendingDownloadCount;
+/// The files of this device, sent to the server.
+@override@JsonKey() final  TransferProgress uploads;
+/// The files of the other devices, downloaded on this one.
+@override@JsonKey() final  TransferProgress downloads;
 /// Title of the track being transferred, null when none is.
 @override final  String? currentTitle;
 @override@JsonKey() final  bool isCurrentUpload;
@@ -239,18 +261,18 @@ _$TransferStatusCopyWith<_TransferStatus> get copyWith => __$TransferStatusCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransferStatus&&(identical(other.pendingUploadCount, pendingUploadCount) || other.pendingUploadCount == pendingUploadCount)&&(identical(other.pendingDownloadCount, pendingDownloadCount) || other.pendingDownloadCount == pendingDownloadCount)&&(identical(other.currentTitle, currentTitle) || other.currentTitle == currentTitle)&&(identical(other.isCurrentUpload, isCurrentUpload) || other.isCurrentUpload == isCurrentUpload)&&(identical(other.pauseReason, pauseReason) || other.pauseReason == pauseReason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransferStatus&&(identical(other.uploads, uploads) || other.uploads == uploads)&&(identical(other.downloads, downloads) || other.downloads == downloads)&&(identical(other.currentTitle, currentTitle) || other.currentTitle == currentTitle)&&(identical(other.isCurrentUpload, isCurrentUpload) || other.isCurrentUpload == isCurrentUpload)&&(identical(other.pauseReason, pauseReason) || other.pauseReason == pauseReason));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,pendingUploadCount,pendingDownloadCount,currentTitle,isCurrentUpload,pauseReason);
+    return Object.hash(runtimeType,uploads,downloads,currentTitle,isCurrentUpload,pauseReason);
 }
 
 @override
 String toString() {
-    return 'TransferStatus(pendingUploadCount: $pendingUploadCount, pendingDownloadCount: $pendingDownloadCount, currentTitle: $currentTitle, isCurrentUpload: $isCurrentUpload, pauseReason: $pauseReason)';
+    return 'TransferStatus(uploads: $uploads, downloads: $downloads, currentTitle: $currentTitle, isCurrentUpload: $isCurrentUpload, pauseReason: $pauseReason)';
 }
 
 
@@ -261,11 +283,11 @@ abstract mixin class _$TransferStatusCopyWith<$Res> implements $TransferStatusCo
   factory _$TransferStatusCopyWith(_TransferStatus value, $Res Function(_TransferStatus) _then) = __$TransferStatusCopyWithImpl;
 @override @useResult
 $Res call({
- int pendingUploadCount, int pendingDownloadCount, String? currentTitle, bool isCurrentUpload, String? pauseReason
+ TransferProgress uploads, TransferProgress downloads, String? currentTitle, bool isCurrentUpload, String? pauseReason
 });
 
 
-
+@override $TransferProgressCopyWith<$Res> get uploads;@override $TransferProgressCopyWith<$Res> get downloads;
 
 }
 /// @nodoc
@@ -278,18 +300,36 @@ class __$TransferStatusCopyWithImpl<$Res>
 
 /// Create a copy of TransferStatus
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? pendingUploadCount = null,Object? pendingDownloadCount = null,Object? currentTitle = freezed,Object? isCurrentUpload = null,Object? pauseReason = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? uploads = null,Object? downloads = null,Object? currentTitle = freezed,Object? isCurrentUpload = null,Object? pauseReason = freezed,}) {
   return _then(_TransferStatus(
-pendingUploadCount: null == pendingUploadCount ? _self.pendingUploadCount : pendingUploadCount // ignore: cast_nullable_to_non_nullable
-as int,pendingDownloadCount: null == pendingDownloadCount ? _self.pendingDownloadCount : pendingDownloadCount // ignore: cast_nullable_to_non_nullable
-as int,currentTitle: freezed == currentTitle ? _self.currentTitle : currentTitle // ignore: cast_nullable_to_non_nullable
+uploads: null == uploads ? _self.uploads : uploads // ignore: cast_nullable_to_non_nullable
+as TransferProgress,downloads: null == downloads ? _self.downloads : downloads // ignore: cast_nullable_to_non_nullable
+as TransferProgress,currentTitle: freezed == currentTitle ? _self.currentTitle : currentTitle // ignore: cast_nullable_to_non_nullable
 as String?,isCurrentUpload: null == isCurrentUpload ? _self.isCurrentUpload : isCurrentUpload // ignore: cast_nullable_to_non_nullable
 as bool,pauseReason: freezed == pauseReason ? _self.pauseReason : pauseReason // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
 
-
+/// Create a copy of TransferStatus
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TransferProgressCopyWith<$Res> get uploads {
+  
+  return $TransferProgressCopyWith<$Res>(_self.uploads, (value) {
+    return _then(_self.copyWith(uploads: value));
+  });
+}/// Create a copy of TransferStatus
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TransferProgressCopyWith<$Res> get downloads {
+  
+  return $TransferProgressCopyWith<$Res>(_self.downloads, (value) {
+    return _then(_self.copyWith(downloads: value));
+  });
+}
 }
 
 // dart format on

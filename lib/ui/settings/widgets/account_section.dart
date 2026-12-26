@@ -1,7 +1,6 @@
 import 'package:anthos_app/data/services/auth/auth_manager.dart';
 import 'package:anthos_app/domain/models/sync/storage_usage.dart';
 import 'package:anthos_app/domain/models/sync/sync_status.dart';
-import 'package:anthos_app/domain/models/sync/transfer_status.dart';
 import 'package:anthos_app/routing/routes.dart';
 import 'package:anthos_app/ui/core/ui/utils/formatting.dart';
 import 'package:anthos_app/ui/core/ui/utils/show_message.dart';
@@ -9,6 +8,7 @@ import 'package:anthos_app/ui/core/ui/widgets/confirm_dialog.dart';
 import 'package:anthos_app/ui/core/view_models/library_state.dart';
 import 'package:anthos_app/ui/settings/view_models/settings_viewmodel.dart';
 import 'package:anthos_app/ui/settings/widgets/settings_section.dart';
+import 'package:anthos_app/ui/settings/widgets/transfer_tile.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +30,7 @@ class AccountSection extends ConsumerWidget {
           ? const [
               _AccountTile(),
               _SyncTile(),
-              _TransferTile(),
+              if (!kIsWeb) TransferTile(),
               _StorageTile(),
               _TransferSwitches(),
               _AccountActions(),
@@ -131,46 +131,16 @@ class _SyncTile extends ConsumerWidget {
   }
 }
 
-class _TransferTile extends ConsumerWidget {
-  const _TransferTile();
-
-  String _describe(TransferStatus status) {
-    final currentTitle = status.currentTitle;
-    if (currentTitle != null) {
-      final action = status.isCurrentUpload ? 'Envoi' : 'Téléchargement';
-      return '$action de ${quote(currentTitle)}';
-    }
-
-    final pauseReason = status.pauseReason;
-    if (pauseReason != null) return pauseReason;
-
-    final pendingCount =
-        status.pendingUploadCount + status.pendingDownloadCount;
-    if (pendingCount == 0) return 'Toutes les musiques sont à jour';
-
-    return '${pluralize(status.pendingUploadCount, 'musique', 'musiques')} à envoyer · '
-        '${status.pendingDownloadCount} à télécharger';
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (kIsWeb) return const SizedBox.shrink();
-
-    final status = ref.watch(transferStatusProvider);
-
-    return ListTile(
-      leading: const Icon(Icons.swap_vert_rounded),
-      title: const Text('Fichiers de musique'),
-      subtitle: Text(_describe(status)),
-    );
-  }
-}
-
 class _StorageTile extends ConsumerWidget {
   const _StorageTile();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    /* Each file sent takes space on the server: this number follows the ones of the transfers */
+    ref.listen(
+      transferStatusProvider.select((status) => status.uploads.doneCount),
+      (_, _) => ref.invalidate(storageUsageProvider),
+    );
     final storageUsage = ref.watch(storageUsageProvider);
 
     return ListTile(

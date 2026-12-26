@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The panel of the frequency on the large widgets, as in the player of the application -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/anthos_widget_panel" />
+    <corners android:radius="22dp" />
+</shape>

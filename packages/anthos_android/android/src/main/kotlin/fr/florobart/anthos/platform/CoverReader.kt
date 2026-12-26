@@ -46,7 +46,8 @@ object CoverReader {
         }
     }
 
-    private fun decodeScaledDown(picture: ByteArray, maxSize: Int): Bitmap? {
+    /** Decodes the image file [picture], its sides at most [maxSize] pixels. Null when it cannot be read. */
+    fun decodeScaledDown(picture: ByteArray, maxSize: Int): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(picture, 0, picture.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null

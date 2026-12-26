@@ -8,7 +8,15 @@
     <color name="anthos_widget_cyan">#22E8FF</color>
     <color name="anthos_widget_lilac">#A378FF</color>
     <color name="anthos_widget_white">#FFFFFF</color>
+    <color name="anthos_widget_muted">#BDB3DB</color>
     <color name="anthos_widget_magenta_translucent">#33FF2E74</color>
     <color name="anthos_widget_cyan_translucent">#3322E8FF</color>
     <color name="anthos_widget_white_translucent">#1FFFFFFF</color>
+
+    <!-- The light that spreads under the finger, on a button at rest and on a lit one -->
+    <color name="anthos_widget_press">#80FFFFFF</color>
+    <color name="anthos_widget_press_on_lit">#66120B24</color>
+
+    <!-- The panel of the frequency on the large widgets -->
+    <color name="anthos_widget_panel">#14FFFFFF</color>
 </resources>

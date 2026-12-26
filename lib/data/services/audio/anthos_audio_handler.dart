@@ -6,12 +6,14 @@ import 'package:anthos_app/data/repositories/settings/settings_repository.dart';
 import 'package:anthos_app/data/services/audio/android_auto/android_auto_browser.dart';
 import 'package:anthos_app/data/services/audio/android_auto/media_ids.dart';
 import 'package:anthos_app/data/services/audio/android_auto/media_items.dart';
+import 'package:anthos_app/data/services/audio/frequency_feedback.dart';
 import 'package:anthos_app/data/services/audio/home_widget_updater.dart';
 import 'package:anthos_app/data/services/audio/playback_controller.dart';
 import 'package:anthos_app/data/services/audio/playback_controls.dart';
 import 'package:anthos_app/domain/models/playback/playback_repeat_mode.dart';
 import 'package:anthos_app/domain/models/playback/playback_source.dart';
 import 'package:anthos_app/domain/models/tracks/track.dart';
+import 'package:anthos_app/utils/frequency_text.dart';
 import 'package:anthos_app/utils/search_text.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:just_audio/just_audio.dart';
@@ -40,8 +42,13 @@ class AnthosAudioHandler extends BaseAudioHandler {
   final PlayableLibraryReader libraryReader;
   final SettingsRepository settingsRepository;
 
-  final HomeWidgetUpdater _homeWidgetUpdater = HomeWidgetUpdater();
   final AndroidAutoBrowser _androidAutoBrowser = const AndroidAutoBrowser();
+  late final HomeWidgetUpdater _homeWidgetUpdater = HomeWidgetUpdater(
+    coverRepository: coverRepository,
+  );
+  late final FrequencyFeedback _frequencyFeedback = FrequencyFeedback(
+    onChanged: _publishFrequencyFeedback,
+  );
 
   void _listenToPlayback() {
     final engine = controller.engine;
@@ -55,8 +62,13 @@ class AnthosAudioHandler extends BaseAudioHandler {
         .map((event) => event.duration)
         .distinct()
         .listen(_publishRealDuration);
-    controller.queueSnapshots.listen((_) => _publishPlaybackState());
+    controller.queueSnapshots.listen((_) {
+      _publishPlaybackState();
+      _updateHomeWidget();
+      _prepareNextCover();
+    });
     controller.currentTracks.listen(_publishCurrentTrack);
+    unawaited(controller.ready.then((_) => _updateHomeWidget()));
   }
 
   /*==========================================================================*/
@@ -110,7 +122,8 @@ class AnthosAudioHandler extends BaseAudioHandler {
     });
   }
 
-  /// The buttons of frequency of the notification and of the widget.
+  /// The buttons of frequency of the notification and of the widget. A press on the widget may have
+  /// just started the application: the current track is known once the library is read.
   @override
   Future<dynamic> customAction(
     String name, [
@@ -121,10 +134,22 @@ class AnthosAudioHandler extends BaseAudioHandler {
       FrequencyActions.down => -1,
       _ => 0,
     };
-    final fingerprint = controller.queueSnapshot.currentFingerprint;
-    if (levelChange == 0 || fingerprint == null) return;
+    if (levelChange == 0) return;
 
-    controller.changeFrequency(fingerprint, levelChange);
+    await controller.ready;
+    final fingerprint = controller.queueSnapshot.currentFingerprint;
+    final track = fingerprint == null
+        ? null
+        : controller.changeFrequency(fingerprint, levelChange);
+    if (track == null) return;
+
+    _frequencyFeedback.show(
+      action: name,
+      text: describeNewFrequency(
+        track.weightLevel,
+        controller.probabilityOf(track),
+      ),
+    );
   }
 
   /// The application leaves the recent apps: a paused playback leaves with it.
@@ -233,7 +258,10 @@ class AnthosAudioHandler extends BaseAudioHandler {
 
     playbackState.add(
       playbackState.value.copyWith(
-        controls: PlaybackControls.build(isPlaying: engine.isPlaying),
+        controls: PlaybackControls.build(
+          isPlaying: engine.isPlaying,
+          litAction: _frequencyFeedback.litAction,
+        ),
         androidCompactActionIndices: PlaybackControls.compactIndices,
         systemActions: PlaybackControls.systemActions,
         processingState: _mapProcessingState(engine.processingState),
@@ -281,16 +309,20 @@ class AnthosAudioHandler extends BaseAudioHandler {
     );
     if (isSameTrack && _showsSameTexts(previousItem!, newItem)) return;
 
-    mediaItem.add(
-      isSameTrack
-          ? newItem.copyWith(duration: previousItem!.duration)
-          : newItem,
-    );
-    if (isSameTrack) return;
+    if (isSameTrack) {
+      mediaItem.add(newItem.copyWith(duration: previousItem!.duration));
+      return;
+    }
 
+    mediaItem.add(newItem);
+    _frequencyFeedback.cancel();
+    _publishPlaybackState();
+
+    final canStream = libraryReader.current.canStream;
+    unawaited(_homeWidgetUpdater.showCover(track, canStream: canStream));
     final artUri = await coverRepository.buildArtUri(
       track,
-      canStream: libraryReader.current.canStream,
+      canStream: canStream,
     );
     final currentItem = mediaItem.value;
     final isStillCurrentTrack = currentItem?.id == newItem.id;
@@ -319,12 +351,42 @@ class AnthosAudioHandler extends BaseAudioHandler {
     mediaItem.add(currentItem.copyWith(duration: duration));
   }
 
-  void _updateHomeWidget() {
-    final track = controller.currentTrack;
+  /// Shows the new frequency instead of the title of the track, or the title again. The title
+  /// itself does not change: a car or a watch reads it too.
+  void _publishFrequencyFeedback() {
+    final currentItem = mediaItem.value;
+    if (currentItem == null) return;
 
+    final text = _frequencyFeedback.text;
+    mediaItem.add(
+      currentItem.copyWith(
+        displayTitle: text,
+        displaySubtitle: text == null ? null : currentItem.artist,
+      ),
+    );
+    _publishPlaybackState();
+  }
+
+  void _prepareNextCover() {
+    final nextTrack = controller.nextTrack;
+    if (nextTrack == null) return;
+
+    _homeWidgetUpdater.prepareCover(
+      nextTrack,
+      canStream: libraryReader.current.canStream,
+    );
+  }
+
+  /// Shows the playback on the widget. Until the last playback is taken back, the widget keeps what
+  /// it shows: it would otherwise go blank for a moment each time a press starts the application.
+  void _updateHomeWidget() {
+    if (!controller.isReady) return;
+
+    final track = controller.currentTrack;
     _homeWidgetUpdater.update(
       track: track,
       isPlaying: controller.engine.isPlaying,
+      hasPrevious: controller.hasPrevious,
       probability: track == null ? null : controller.probabilityOf(track),
     );
   }

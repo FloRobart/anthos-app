@@ -1,85 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Wide widget: the track, which opens the application, and the buttons. It is also the preview of
-     the widget picker, hence the default texts -->
+<!-- Wide widget one cell tall: the track above the buttons. It is also the preview of the widget
+     picker, hence the default texts -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/anthos_widget_background"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="14dp"
-    android:paddingTop="6dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="6dp">
+    android:orientation="vertical"
+    android:paddingTop="7dp"
+    android:paddingBottom="4dp">
 
     <LinearLayout
         android:id="@+id/anthos_widget_open_app"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginBottom="3dp"
         android:layout_weight="1"
         android:contentDescription="@string/anthos_widget_open_app"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="11dp"
+        android:paddingEnd="14dp">
 
-        <TextView
-            android:id="@+id/anthos_widget_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/anthos_widget_default_title"
-            android:textColor="@color/anthos_widget_white"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+        <ImageView
+            android:id="@+id/anthos_widget_cover"
+            style="@style/AnthosWidgetCover"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="10dp"
+            android:maxWidth="104dp" />
 
-        <TextView
-            android:id="@+id/anthos_widget_artist"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/anthos_widget_default_subtitle"
-            android:textColor="@color/anthos_widget_lilac"
-            android:textSize="12sp" />
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/anthos_widget_title"
+                style="@style/AnthosWidgetText.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/anthos_widget_artist"
+                style="@style/AnthosWidgetText.Artist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
 
-    <ImageView
-        android:id="@+id/anthos_widget_frequency_down"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/anthos_widget_button_down"
-        android:contentDescription="@string/anthos_widget_frequency_down"
-        android:padding="6dp"
-        android:src="@drawable/anthos_widget_ic_minus" />
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:paddingStart="5dp"
+        android:paddingEnd="5dp">
 
-    <ImageView
-        android:id="@+id/anthos_widget_play_pause"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/anthos_widget_button_play"
-        android:contentDescription="@string/anthos_widget_play"
-        android:padding="8dp"
-        android:src="@drawable/anthos_widget_ic_play" />
+        <include
+            layout="@layout/anthos_widget_playback_buttons"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true" />
 
-    <ImageView
-        android:id="@+id/anthos_widget_frequency_up"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/anthos_widget_button_up"
-        android:contentDescription="@string/anthos_widget_frequency_up"
-        android:padding="6dp"
-        android:src="@drawable/anthos_widget_ic_plus" />
-
-    <ImageView
-        android:id="@+id/anthos_widget_next"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginStart="6dp"
-        android:background="@drawable/anthos_widget_button_neutral"
-        android:contentDescription="@string/anthos_widget_next"
-        android:padding="6dp"
-        android:src="@drawable/anthos_widget_ic_next" />
+        <include
+            layout="@layout/anthos_widget_frequency_buttons"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true" />
+    </RelativeLayout>
 </LinearLayout>

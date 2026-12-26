@@ -24,8 +24,10 @@ class ShuffleButton extends ConsumerWidget {
       tooltip: isShuffleEnabled
           ? 'Lecture aléatoire activée'
           : 'Lecture dans l\'ordre',
-      color: isShuffleEnabled ? AnthosColors.cyan : AnthosColors.mutedText,
-      icon: const Icon(Icons.shuffle_rounded),
+      icon: Icon(
+        Icons.shuffle_rounded,
+        color: isShuffleEnabled ? AnthosColors.cyan : AnthosColors.mutedText,
+      ),
     );
   }
 }
@@ -59,13 +61,13 @@ class RepeatButton extends ConsumerWidget {
         PlaybackRepeatMode.all => 'Répéter la lecture',
         PlaybackRepeatMode.one => 'Répéter le titre',
       },
-      color: repeatMode == PlaybackRepeatMode.off
-          ? AnthosColors.mutedText
-          : AnthosColors.cyan,
       icon: Icon(
         repeatMode == PlaybackRepeatMode.one
             ? Icons.repeat_one_rounded
             : Icons.repeat_rounded,
+        color: repeatMode == PlaybackRepeatMode.off
+            ? AnthosColors.mutedText
+            : AnthosColors.cyan,
       ),
     );
   }

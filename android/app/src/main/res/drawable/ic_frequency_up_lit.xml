@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The button "+" of the notification, just pressed: a disc around the sign -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,1a11,11 0,1 0,0 22a11,11 0,1 0,0 -22zM18,13h-5v5h-2v-5H6v-2h5V6h2v5h5v2z" />
+</vector>

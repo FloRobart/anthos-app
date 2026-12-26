@@ -1,5 +1,4 @@
 import 'package:anthos_app/data/repositories/covers/cover_repository.dart';
-import 'package:anthos_app/data/services/audio/audio_providers.dart';
 import 'package:anthos_app/domain/models/library/library_grouping.dart';
 import 'package:anthos_app/domain/models/tracks/track.dart';
 import 'package:anthos_app/domain/models/tracks/track_display.dart';
@@ -14,6 +13,7 @@ import 'package:anthos_app/ui/player/view_models/source_label.dart';
 import 'package:anthos_app/ui/player/widgets/play_pause_button.dart';
 import 'package:anthos_app/ui/player/widgets/playback_mode_buttons.dart';
 import 'package:anthos_app/ui/player/widgets/playback_progress.dart';
+import 'package:anthos_app/ui/player/widgets/skip_buttons.dart';
 import 'package:anthos_app/ui/player/widgets/sleep_timer_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -124,15 +124,14 @@ class _PlayerBody extends StatelessWidget {
   }
 }
 
-class _PlayerControls extends ConsumerWidget {
+class _PlayerControls extends StatelessWidget {
   const _PlayerControls({required this.track});
 
   final Track track;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final controller = ref.read(playbackControllerProvider);
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 520),
@@ -159,24 +158,14 @@ class _PlayerControls extends ConsumerWidget {
             trailing: FavoriteButton(track: track, size: 28),
           ),
           const PlaybackSeekBar(),
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              const ShuffleButton(),
-              IconButton(
-                onPressed: controller.skipToPrevious,
-                tooltip: 'Titre précédent',
-                iconSize: 36,
-                icon: const Icon(Icons.skip_previous_rounded),
-              ),
-              const PlayPauseButton(isLarge: true),
-              IconButton(
-                onPressed: controller.skipToNext,
-                tooltip: 'Titre suivant',
-                iconSize: 36,
-                icon: const Icon(Icons.skip_next_rounded),
-              ),
-              const RepeatButton(),
+              ShuffleButton(),
+              SkipPreviousButton(size: 36),
+              PlayPauseButton(isLarge: true),
+              SkipNextButton(size: 36),
+              RepeatButton(),
             ],
           ),
           const SizedBox(height: 20),

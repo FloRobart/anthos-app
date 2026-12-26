@@ -25,6 +25,7 @@ class PlaybackSessionStorage {
   static const String _repeatModeKey = 'repeatMode';
   static const String _currentKey = 'current';
   static const String _upNextKey = 'upNext';
+  static const String _rewoundKey = 'rewound';
   static const String _nextSourceKey = 'nextSource';
   static const String _lastSourceKey = 'lastSource';
   static const String _historyKey = 'history';
@@ -58,6 +59,7 @@ class PlaybackSessionStorage {
       _repeatModeKey: queue.repeatMode.name,
       _currentKey: queue.currentFingerprint,
       _upNextKey: queue.upNextFingerprints,
+      _rewoundKey: queue.rewoundFingerprints,
       _nextSourceKey: queue.nextSourceFingerprint,
       _lastSourceKey: queue.lastSourceFingerprint,
       _historyKey: queue.historyFingerprints,
@@ -75,6 +77,7 @@ class PlaybackSessionStorage {
         ),
         currentFingerprint: json[_currentKey] as String?,
         upNextFingerprints: _readTexts(json[_upNextKey]),
+        rewoundFingerprints: _readTexts(json[_rewoundKey]),
         nextSourceFingerprint: json[_nextSourceKey] as String?,
         lastSourceFingerprint: json[_lastSourceKey] as String?,
         historyFingerprints: _readTexts(json[_historyKey]),

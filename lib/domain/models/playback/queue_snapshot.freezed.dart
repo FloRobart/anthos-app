@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 mixin _$QueueSnapshot {
 
  PlaybackSource get source; bool get isShuffleEnabled; PlaybackRepeatMode get repeatMode; String? get currentFingerprint;/// The tracks the user asked to play next, before the ones of the source.
- List<String> get upNextFingerprints;/// The track of the source chosen to follow, drawn in advance so that it starts without delay.
+ List<String> get upNextFingerprints;/// The tracks of "À suivre" put back there by the button "previous". The user did not ask for
+/// them: they leave "À suivre" when another source starts.
+ List<String> get rewoundFingerprints;/// The track of the source chosen to follow, drawn in advance so that it starts without delay.
  String? get nextSourceFingerprint;/// The last track played from the source, not from "À suivre": the playback in order goes on
 /// after it, as if the tracks of "À suivre" had been slipped in.
  String? get lastSourceFingerprint;/// The tracks played, the latest last.
@@ -32,20 +34,20 @@ $QueueSnapshotCopyWith<QueueSnapshot> get copyWith => _$QueueSnapshotCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as QueueSnapshot;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueueSnapshot&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.isShuffleEnabled, _this.isShuffleEnabled) || other.isShuffleEnabled == _this.isShuffleEnabled)&&(identical(other.repeatMode, _this.repeatMode) || other.repeatMode == _this.repeatMode)&&(identical(other.currentFingerprint, _this.currentFingerprint) || other.currentFingerprint == _this.currentFingerprint)&&const DeepCollectionEquality().equals(other.upNextFingerprints, _this.upNextFingerprints)&&(identical(other.nextSourceFingerprint, _this.nextSourceFingerprint) || other.nextSourceFingerprint == _this.nextSourceFingerprint)&&(identical(other.lastSourceFingerprint, _this.lastSourceFingerprint) || other.lastSourceFingerprint == _this.lastSourceFingerprint)&&const DeepCollectionEquality().equals(other.historyFingerprints, _this.historyFingerprints));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueueSnapshot&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.isShuffleEnabled, _this.isShuffleEnabled) || other.isShuffleEnabled == _this.isShuffleEnabled)&&(identical(other.repeatMode, _this.repeatMode) || other.repeatMode == _this.repeatMode)&&(identical(other.currentFingerprint, _this.currentFingerprint) || other.currentFingerprint == _this.currentFingerprint)&&const DeepCollectionEquality().equals(other.upNextFingerprints, _this.upNextFingerprints)&&const DeepCollectionEquality().equals(other.rewoundFingerprints, _this.rewoundFingerprints)&&(identical(other.nextSourceFingerprint, _this.nextSourceFingerprint) || other.nextSourceFingerprint == _this.nextSourceFingerprint)&&(identical(other.lastSourceFingerprint, _this.lastSourceFingerprint) || other.lastSourceFingerprint == _this.lastSourceFingerprint)&&const DeepCollectionEquality().equals(other.historyFingerprints, _this.historyFingerprints));
 }
 
 
 @override
 int get hashCode {
   final _this = this as QueueSnapshot;
-  return Object.hash(runtimeType,_this.source,_this.isShuffleEnabled,_this.repeatMode,_this.currentFingerprint,const DeepCollectionEquality().hash(_this.upNextFingerprints),_this.nextSourceFingerprint,_this.lastSourceFingerprint,const DeepCollectionEquality().hash(_this.historyFingerprints));
+  return Object.hash(runtimeType,_this.source,_this.isShuffleEnabled,_this.repeatMode,_this.currentFingerprint,const DeepCollectionEquality().hash(_this.upNextFingerprints),const DeepCollectionEquality().hash(_this.rewoundFingerprints),_this.nextSourceFingerprint,_this.lastSourceFingerprint,const DeepCollectionEquality().hash(_this.historyFingerprints));
 }
 
 @override
 String toString() {
   final _this = this as QueueSnapshot;
-  return 'QueueSnapshot(source: ${_this.source}, isShuffleEnabled: ${_this.isShuffleEnabled}, repeatMode: ${_this.repeatMode}, currentFingerprint: ${_this.currentFingerprint}, upNextFingerprints: ${_this.upNextFingerprints}, nextSourceFingerprint: ${_this.nextSourceFingerprint}, lastSourceFingerprint: ${_this.lastSourceFingerprint}, historyFingerprints: ${_this.historyFingerprints})';
+  return 'QueueSnapshot(source: ${_this.source}, isShuffleEnabled: ${_this.isShuffleEnabled}, repeatMode: ${_this.repeatMode}, currentFingerprint: ${_this.currentFingerprint}, upNextFingerprints: ${_this.upNextFingerprints}, rewoundFingerprints: ${_this.rewoundFingerprints}, nextSourceFingerprint: ${_this.nextSourceFingerprint}, lastSourceFingerprint: ${_this.lastSourceFingerprint}, historyFingerprints: ${_this.historyFingerprints})';
 }
 
 
@@ -56,7 +58,7 @@ abstract mixin class $QueueSnapshotCopyWith<$Res>  {
   factory $QueueSnapshotCopyWith(QueueSnapshot value, $Res Function(QueueSnapshot) _then) = _$QueueSnapshotCopyWithImpl;
 @useResult
 $Res call({
- PlaybackSource source, bool isShuffleEnabled, PlaybackRepeatMode repeatMode, String? currentFingerprint, List<String> upNextFingerprints, String? nextSourceFingerprint, String? lastSourceFingerprint, List<String> historyFingerprints
+ PlaybackSource source, bool isShuffleEnabled, PlaybackRepeatMode repeatMode, String? currentFingerprint, List<String> upNextFingerprints, List<String> rewoundFingerprints, String? nextSourceFingerprint, String? lastSourceFingerprint, List<String> historyFingerprints
 });
 
 
@@ -73,13 +75,14 @@ class _$QueueSnapshotCopyWithImpl<$Res>
 
 /// Create a copy of QueueSnapshot
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? source = null,Object? isShuffleEnabled = null,Object? repeatMode = null,Object? currentFingerprint = freezed,Object? upNextFingerprints = null,Object? nextSourceFingerprint = freezed,Object? lastSourceFingerprint = freezed,Object? historyFingerprints = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? source = null,Object? isShuffleEnabled = null,Object? repeatMode = null,Object? currentFingerprint = freezed,Object? upNextFingerprints = null,Object? rewoundFingerprints = null,Object? nextSourceFingerprint = freezed,Object? lastSourceFingerprint = freezed,Object? historyFingerprints = null,}) {
   return _then(QueueSnapshot(
 source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
 as PlaybackSource,isShuffleEnabled: null == isShuffleEnabled ? _self.isShuffleEnabled : isShuffleEnabled // ignore: cast_nullable_to_non_nullable
 as bool,repeatMode: null == repeatMode ? _self.repeatMode : repeatMode // ignore: cast_nullable_to_non_nullable
 as PlaybackRepeatMode,currentFingerprint: freezed == currentFingerprint ? _self.currentFingerprint : currentFingerprint // ignore: cast_nullable_to_non_nullable
 as String?,upNextFingerprints: null == upNextFingerprints ? _self.upNextFingerprints : upNextFingerprints // ignore: cast_nullable_to_non_nullable
+as List<String>,rewoundFingerprints: null == rewoundFingerprints ? _self.rewoundFingerprints : rewoundFingerprints // ignore: cast_nullable_to_non_nullable
 as List<String>,nextSourceFingerprint: freezed == nextSourceFingerprint ? _self.nextSourceFingerprint : nextSourceFingerprint // ignore: cast_nullable_to_non_nullable
 as String?,lastSourceFingerprint: freezed == lastSourceFingerprint ? _self.lastSourceFingerprint : lastSourceFingerprint // ignore: cast_nullable_to_non_nullable
 as String?,historyFingerprints: null == historyFingerprints ? _self.historyFingerprints : historyFingerprints // ignore: cast_nullable_to_non_nullable
@@ -177,10 +180,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PlaybackSource source,  bool isShuffleEnabled,  PlaybackRepeatMode repeatMode,  String? currentFingerprint,  List<String> upNextFingerprints,  String? nextSourceFingerprint,  String? lastSourceFingerprint,  List<String> historyFingerprints)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PlaybackSource source,  bool isShuffleEnabled,  PlaybackRepeatMode repeatMode,  String? currentFingerprint,  List<String> upNextFingerprints,  List<String> rewoundFingerprints,  String? nextSourceFingerprint,  String? lastSourceFingerprint,  List<String> historyFingerprints)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _QueueSnapshot() when $default != null:
-return $default(_that.source,_that.isShuffleEnabled,_that.repeatMode,_that.currentFingerprint,_that.upNextFingerprints,_that.nextSourceFingerprint,_that.lastSourceFingerprint,_that.historyFingerprints);case _:
+return $default(_that.source,_that.isShuffleEnabled,_that.repeatMode,_that.currentFingerprint,_that.upNextFingerprints,_that.rewoundFingerprints,_that.nextSourceFingerprint,_that.lastSourceFingerprint,_that.historyFingerprints);case _:
   return orElse();
 
 }
@@ -198,10 +201,10 @@ return $default(_that.source,_that.isShuffleEnabled,_that.repeatMode,_that.curre
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PlaybackSource source,  bool isShuffleEnabled,  PlaybackRepeatMode repeatMode,  String? currentFingerprint,  List<String> upNextFingerprints,  String? nextSourceFingerprint,  String? lastSourceFingerprint,  List<String> historyFingerprints)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PlaybackSource source,  bool isShuffleEnabled,  PlaybackRepeatMode repeatMode,  String? currentFingerprint,  List<String> upNextFingerprints,  List<String> rewoundFingerprints,  String? nextSourceFingerprint,  String? lastSourceFingerprint,  List<String> historyFingerprints)  $default,) {final _that = this;
 switch (_that) {
 case _QueueSnapshot():
-return $default(_that.source,_that.isShuffleEnabled,_that.repeatMode,_that.currentFingerprint,_that.upNextFingerprints,_that.nextSourceFingerprint,_that.lastSourceFingerprint,_that.historyFingerprints);case _:
+return $default(_that.source,_that.isShuffleEnabled,_that.repeatMode,_that.currentFingerprint,_that.upNextFingerprints,_that.rewoundFingerprints,_that.nextSourceFingerprint,_that.lastSourceFingerprint,_that.historyFingerprints);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -218,10 +221,10 @@ return $default(_that.source,_that.isShuffleEnabled,_that.repeatMode,_that.curre
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PlaybackSource source,  bool isShuffleEnabled,  PlaybackRepeatMode repeatMode,  String? currentFingerprint,  List<String> upNextFingerprints,  String? nextSourceFingerprint,  String? lastSourceFingerprint,  List<String> historyFingerprints)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PlaybackSource source,  bool isShuffleEnabled,  PlaybackRepeatMode repeatMode,  String? currentFingerprint,  List<String> upNextFingerprints,  List<String> rewoundFingerprints,  String? nextSourceFingerprint,  String? lastSourceFingerprint,  List<String> historyFingerprints)?  $default,) {final _that = this;
 switch (_that) {
 case _QueueSnapshot() when $default != null:
-return $default(_that.source,_that.isShuffleEnabled,_that.repeatMode,_that.currentFingerprint,_that.upNextFingerprints,_that.nextSourceFingerprint,_that.lastSourceFingerprint,_that.historyFingerprints);case _:
+return $default(_that.source,_that.isShuffleEnabled,_that.repeatMode,_that.currentFingerprint,_that.upNextFingerprints,_that.rewoundFingerprints,_that.nextSourceFingerprint,_that.lastSourceFingerprint,_that.historyFingerprints);case _:
   return null;
 
 }
@@ -233,7 +236,7 @@ return $default(_that.source,_that.isShuffleEnabled,_that.repeatMode,_that.curre
 
 
 class _QueueSnapshot implements QueueSnapshot {
-  const _QueueSnapshot({this.source = const PlaybackSource.library(), this.isShuffleEnabled = true, this.repeatMode = PlaybackRepeatMode.off, this.currentFingerprint,  List<String> upNextFingerprints = const <String>[], this.nextSourceFingerprint, this.lastSourceFingerprint,  List<String> historyFingerprints = const <String>[]}): _upNextFingerprints = upNextFingerprints,_historyFingerprints = historyFingerprints;
+  const _QueueSnapshot({this.source = const PlaybackSource.library(), this.isShuffleEnabled = true, this.repeatMode = PlaybackRepeatMode.off, this.currentFingerprint,  List<String> upNextFingerprints = const <String>[],  List<String> rewoundFingerprints = const <String>[], this.nextSourceFingerprint, this.lastSourceFingerprint,  List<String> historyFingerprints = const <String>[]}): _upNextFingerprints = upNextFingerprints,_rewoundFingerprints = rewoundFingerprints,_historyFingerprints = historyFingerprints;
   
 
 @override@JsonKey() final  PlaybackSource source;
@@ -247,6 +250,17 @@ class _QueueSnapshot implements QueueSnapshot {
   if (_upNextFingerprints is EqualUnmodifiableListView) return _upNextFingerprints;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_upNextFingerprints);
+}
+
+/// The tracks of "À suivre" put back there by the button "previous". The user did not ask for
+/// them: they leave "À suivre" when another source starts.
+ final  List<String> _rewoundFingerprints;
+/// The tracks of "À suivre" put back there by the button "previous". The user did not ask for
+/// them: they leave "À suivre" when another source starts.
+@override@JsonKey() List<String> get rewoundFingerprints {
+  if (_rewoundFingerprints is EqualUnmodifiableListView) return _rewoundFingerprints;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_rewoundFingerprints);
 }
 
 /// The track of the source chosen to follow, drawn in advance so that it starts without delay.
@@ -274,18 +288,18 @@ _$QueueSnapshotCopyWith<_QueueSnapshot> get copyWith => __$QueueSnapshotCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueueSnapshot&&(identical(other.source, source) || other.source == source)&&(identical(other.isShuffleEnabled, isShuffleEnabled) || other.isShuffleEnabled == isShuffleEnabled)&&(identical(other.repeatMode, repeatMode) || other.repeatMode == repeatMode)&&(identical(other.currentFingerprint, currentFingerprint) || other.currentFingerprint == currentFingerprint)&&const DeepCollectionEquality().equals(other.upNextFingerprints, _upNextFingerprints)&&(identical(other.nextSourceFingerprint, nextSourceFingerprint) || other.nextSourceFingerprint == nextSourceFingerprint)&&(identical(other.lastSourceFingerprint, lastSourceFingerprint) || other.lastSourceFingerprint == lastSourceFingerprint)&&const DeepCollectionEquality().equals(other.historyFingerprints, _historyFingerprints));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueueSnapshot&&(identical(other.source, source) || other.source == source)&&(identical(other.isShuffleEnabled, isShuffleEnabled) || other.isShuffleEnabled == isShuffleEnabled)&&(identical(other.repeatMode, repeatMode) || other.repeatMode == repeatMode)&&(identical(other.currentFingerprint, currentFingerprint) || other.currentFingerprint == currentFingerprint)&&const DeepCollectionEquality().equals(other.upNextFingerprints, _upNextFingerprints)&&const DeepCollectionEquality().equals(other.rewoundFingerprints, _rewoundFingerprints)&&(identical(other.nextSourceFingerprint, nextSourceFingerprint) || other.nextSourceFingerprint == nextSourceFingerprint)&&(identical(other.lastSourceFingerprint, lastSourceFingerprint) || other.lastSourceFingerprint == lastSourceFingerprint)&&const DeepCollectionEquality().equals(other.historyFingerprints, _historyFingerprints));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,source,isShuffleEnabled,repeatMode,currentFingerprint,const DeepCollectionEquality().hash(_upNextFingerprints),nextSourceFingerprint,lastSourceFingerprint,const DeepCollectionEquality().hash(_historyFingerprints));
+    return Object.hash(runtimeType,source,isShuffleEnabled,repeatMode,currentFingerprint,const DeepCollectionEquality().hash(_upNextFingerprints),const DeepCollectionEquality().hash(_rewoundFingerprints),nextSourceFingerprint,lastSourceFingerprint,const DeepCollectionEquality().hash(_historyFingerprints));
 }
 
 @override
 String toString() {
-    return 'QueueSnapshot(source: $source, isShuffleEnabled: $isShuffleEnabled, repeatMode: $repeatMode, currentFingerprint: $currentFingerprint, upNextFingerprints: $upNextFingerprints, nextSourceFingerprint: $nextSourceFingerprint, lastSourceFingerprint: $lastSourceFingerprint, historyFingerprints: $historyFingerprints)';
+    return 'QueueSnapshot(source: $source, isShuffleEnabled: $isShuffleEnabled, repeatMode: $repeatMode, currentFingerprint: $currentFingerprint, upNextFingerprints: $upNextFingerprints, rewoundFingerprints: $rewoundFingerprints, nextSourceFingerprint: $nextSourceFingerprint, lastSourceFingerprint: $lastSourceFingerprint, historyFingerprints: $historyFingerprints)';
 }
 
 
@@ -296,7 +310,7 @@ abstract mixin class _$QueueSnapshotCopyWith<$Res> implements $QueueSnapshotCopy
   factory _$QueueSnapshotCopyWith(_QueueSnapshot value, $Res Function(_QueueSnapshot) _then) = __$QueueSnapshotCopyWithImpl;
 @override @useResult
 $Res call({
- PlaybackSource source, bool isShuffleEnabled, PlaybackRepeatMode repeatMode, String? currentFingerprint, List<String> upNextFingerprints, String? nextSourceFingerprint, String? lastSourceFingerprint, List<String> historyFingerprints
+ PlaybackSource source, bool isShuffleEnabled, PlaybackRepeatMode repeatMode, String? currentFingerprint, List<String> upNextFingerprints, List<String> rewoundFingerprints, String? nextSourceFingerprint, String? lastSourceFingerprint, List<String> historyFingerprints
 });
 
 
@@ -313,13 +327,14 @@ class __$QueueSnapshotCopyWithImpl<$Res>
 
 /// Create a copy of QueueSnapshot
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? source = null,Object? isShuffleEnabled = null,Object? repeatMode = null,Object? currentFingerprint = freezed,Object? upNextFingerprints = null,Object? nextSourceFingerprint = freezed,Object? lastSourceFingerprint = freezed,Object? historyFingerprints = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? source = null,Object? isShuffleEnabled = null,Object? repeatMode = null,Object? currentFingerprint = freezed,Object? upNextFingerprints = null,Object? rewoundFingerprints = null,Object? nextSourceFingerprint = freezed,Object? lastSourceFingerprint = freezed,Object? historyFingerprints = null,}) {
   return _then(_QueueSnapshot(
 source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
 as PlaybackSource,isShuffleEnabled: null == isShuffleEnabled ? _self.isShuffleEnabled : isShuffleEnabled // ignore: cast_nullable_to_non_nullable
 as bool,repeatMode: null == repeatMode ? _self.repeatMode : repeatMode // ignore: cast_nullable_to_non_nullable
 as PlaybackRepeatMode,currentFingerprint: freezed == currentFingerprint ? _self.currentFingerprint : currentFingerprint // ignore: cast_nullable_to_non_nullable
 as String?,upNextFingerprints: null == upNextFingerprints ? _self._upNextFingerprints : upNextFingerprints // ignore: cast_nullable_to_non_nullable
+as List<String>,rewoundFingerprints: null == rewoundFingerprints ? _self._rewoundFingerprints : rewoundFingerprints // ignore: cast_nullable_to_non_nullable
 as List<String>,nextSourceFingerprint: freezed == nextSourceFingerprint ? _self.nextSourceFingerprint : nextSourceFingerprint // ignore: cast_nullable_to_non_nullable
 as String?,lastSourceFingerprint: freezed == lastSourceFingerprint ? _self.lastSourceFingerprint : lastSourceFingerprint // ignore: cast_nullable_to_non_nullable
 as String?,historyFingerprints: null == historyFingerprints ? _self._historyFingerprints : historyFingerprints // ignore: cast_nullable_to_non_nullable
