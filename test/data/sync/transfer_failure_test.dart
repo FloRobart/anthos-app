@@ -34,4 +34,21 @@ void main() {
       expect(tracksApiClient.receivedFingerprints, ['a', 'b']);
     },
   );
+
+  test(
+    'sets aside a file whose request is invalid, and sends the next one',
+    () async {
+      final tracksApiClient = FakeTracksApiClient(invalidFingerprints: {'a'});
+      final transferService = await buildTestTransferService(
+        library: library,
+        tracksApiClient: tracksApiClient,
+      );
+
+      await transferService.wakeUp();
+
+      expect(tracksApiClient.receivedFingerprints, ['a', 'b']);
+      expect(transferService.status.uploads.failedCount, 1);
+      expect(transferService.status.uploads.doneCount, 1);
+    },
+  );
 }
