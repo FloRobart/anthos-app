@@ -7,6 +7,7 @@ import 'package:anthos_android/anthos_android.dart';
 import 'package:anthos_app/data/models/library/local_file_record.dart';
 import 'package:anthos_app/data/models/scan/scanned_track_file.dart';
 import 'package:anthos_app/data/services/fingerprint/file_fingerprint_reader.dart';
+import 'package:anthos_app/data/services/scan/audio_content_checker.dart';
 import 'package:anthos_app/data/services/scan/audio_formats.dart';
 import 'package:anthos_app/data/services/scan/library_scanner.dart';
 
@@ -48,12 +49,16 @@ List<FoundAudioFile> _parseMediaStoreFiles(Uint8List bytes) {
   ];
 }
 
-/// A file of the MediaStore, null when the application cannot play it.
+/// A file of the MediaStore, null when the application cannot play it. The MediaStore trusts the
+/// extensions: the fake music files are left out here, so that the ones already in the library leave it.
 FoundAudioFile? _parseMediaStoreFile(Map<String, dynamic> json) {
   final path = json['path'];
   final size = json['size'];
   if (path is! String || size is! num || size <= 0) return null;
   if (!isSupportedAudioFile(path)) return null;
+
+  final duration = Duration(milliseconds: _readInt(json, 'durationMs'));
+  if (isFakeAudioFile(path, duration: duration)) return null;
 
   return FoundAudioFile(
     path: path,
@@ -68,7 +73,7 @@ FoundAudioFile? _parseMediaStoreFile(Map<String, dynamic> json) {
       releaseYear: _readOptionalInt(json, 'year'),
       trackNumber: _readOptionalInt(json, 'trackNumber'),
       discNumber: _readOptionalInt(json, 'discNumber'),
-      duration: Duration(milliseconds: _readInt(json, 'durationMs')),
+      duration: duration,
     ),
   );
 }

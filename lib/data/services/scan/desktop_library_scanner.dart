@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'package:anthos_app/data/models/library/local_file_record.dart';
 import 'package:anthos_app/data/models/scan/scanned_track_file.dart';
 import 'package:anthos_app/data/services/fingerprint/file_fingerprint_reader.dart';
+import 'package:anthos_app/data/services/scan/audio_content_checker.dart';
 import 'package:anthos_app/data/services/scan/audio_formats.dart';
 import 'package:anthos_app/data/services/scan/library_scanner.dart';
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
@@ -67,11 +68,14 @@ FoundAudioFile _describeFile(File file) {
   );
 }
 
-/// Reads the fingerprint and the tags of a file. Null when it cannot be read.
+/// Reads the fingerprint and the tags of a file. Null when it cannot be read, or is not music.
 ScannedTrackFile? _readFile(FoundAudioFile file) {
   try {
-    final fileFingerprint = readFileFingerprint(file.path);
     final metadata = _readMetadata(file.path);
+    final duration = metadata?.duration ?? Duration.zero;
+    if (isFakeAudioFile(file.path, duration: duration)) return null;
+
+    final fileFingerprint = readFileFingerprint(file.path);
 
     return ScannedTrackFile(
       path: file.path,
@@ -87,7 +91,7 @@ ScannedTrackFile? _readFile(FoundAudioFile file) {
       releaseYear: metadata?.year?.year,
       trackNumber: metadata?.trackNumber,
       discNumber: metadata?.discNumber,
-      duration: metadata?.duration ?? Duration.zero,
+      duration: duration,
     );
   } on FileSystemException {
     return null;
