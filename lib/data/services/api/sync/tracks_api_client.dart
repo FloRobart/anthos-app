@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:anthos_app/config/app_config.dart';
 import 'package:anthos_app/data/models/sync/server_rows.dart';
 import 'package:anthos_app/data/services/api/api_client.dart';
@@ -15,17 +13,21 @@ final tracksApiClientProvider = Provider<TracksApiClient>((ref) {
 class TrackUpload {
   const TrackUpload({
     required this.fingerprint,
-    required this.fileName,
+    required this.fileExtension,
     required this.fileSize,
     required this.mimeType,
     required this.bytes,
   });
 
   final String fingerprint;
-  final String fileName;
+  final String fileExtension;
   final int fileSize;
   final String mimeType;
   final Stream<List<int>> bytes;
+
+  /// The name given to the server, which only reads its extension: the synchronisation already
+  /// gave it the title. The name on the device is never sent, as a header refuses its accents.
+  String get serverFileName => '$fingerprint.$fileExtension';
 }
 
 /// Client of the music files of anthos-api.
@@ -52,7 +54,7 @@ class TracksApiClient {
         receiveTimeout: const Duration(minutes: 5),
         headers: {
           Headers.contentLengthHeader: upload.fileSize,
-          'X-File-Name': encodeHeaderText(upload.fileName),
+          'X-File-Name': upload.serverFileName,
         },
       ),
     );
@@ -60,7 +62,3 @@ class TracksApiClient {
     return ServerTrack.fromJson(readJsonObject(response.data));
   }
 }
-
-/// Writes a text in a header: the server reads its bytes as UTF-8, while a header carries one byte
-/// per character. Each byte of the UTF-8 text becomes one character.
-String encodeHeaderText(String text) => latin1.decode(utf8.encode(text));
