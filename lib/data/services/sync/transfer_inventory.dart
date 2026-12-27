@@ -1,5 +1,6 @@
 import 'package:anthos_app/config/constantes.dart';
 import 'package:anthos_app/data/repositories/library/library_editor.dart';
+import 'package:anthos_app/domain/models/sync/failed_transfer.dart';
 import 'package:anthos_app/domain/models/sync/transfer_progress.dart';
 import 'package:anthos_app/domain/models/tracks/track.dart';
 
@@ -11,13 +12,14 @@ enum _TransferStep { done, remaining, failed }
 class TransferInventory {
   const TransferInventory({
     required this.library,
-    required this.failedFingerprints,
+    required this.failuresByFingerprint,
   });
 
   final LibraryState library;
 
-  /// The tracks whose file could not be transferred, not tried again before the next launch.
-  final Set<String> failedFingerprints;
+  /// Why the file of some tracks could not be transferred: they are not tried again before the
+  /// next launch.
+  final Map<String, TransferFailure> failuresByFingerprint;
 
   /// The next file to send. The server only accepts the file of a track it knows: the ones found
   /// since the last synchronisation wait for the next one.
@@ -47,20 +49,30 @@ class TransferInventory {
     _TransferStep? Function(Track track) stepOf, {
     required bool isEnabled,
   }) {
-    final countByStep = {for (final step in _TransferStep.values) step: 0};
+    var doneCount = 0;
+    var remainingCount = 0;
+    final failedTransfers = <FailedTransfer>[];
 
     for (final track in library.tracks.values) {
-      final step = stepOf(track);
-      if (step == null) continue;
-
-      countByStep.update(step, (count) => count + 1);
+      switch (stepOf(track)) {
+        case null:
+          continue;
+        case _TransferStep.done:
+          doneCount++;
+        case _TransferStep.remaining:
+          remainingCount++;
+        case _TransferStep.failed:
+          failedTransfers.add(
+            FailedTransfer(track: track, failure: _failureOf(track)!),
+          );
+      }
     }
 
     return TransferProgress(
       isEnabled: isEnabled,
-      doneCount: countByStep[_TransferStep.done]!,
-      remainingCount: countByStep[_TransferStep.remaining]!,
-      failedCount: countByStep[_TransferStep.failed]!,
+      doneCount: doneCount,
+      remainingCount: remainingCount,
+      failedTransfers: failedTransfers,
     );
   }
 
@@ -70,10 +82,9 @@ class TransferInventory {
     if (!isFileToSend || track.isDeleted) return null;
     if (track.isUploaded) return _TransferStep.done;
 
-    final isTooLarge = track.fileSize > Constantes.maximumUploadedFileSize;
-    return isTooLarge || _hasFailed(track)
-        ? _TransferStep.failed
-        : _TransferStep.remaining;
+    return _failureOf(track) == null
+        ? _TransferStep.remaining
+        : _TransferStep.failed;
   }
 
   /// Where the download of a file stands, null when the file is not one to download.
@@ -81,7 +92,9 @@ class TransferInventory {
     if (!_comesFromServer(track) || track.isDeleted) return null;
     if (track.isStoredOnDevice) return _TransferStep.done;
 
-    return _hasFailed(track) ? _TransferStep.failed : _TransferStep.remaining;
+    return _failureOf(track) == null
+        ? _TransferStep.remaining
+        : _TransferStep.failed;
   }
 
   /// Whether this device gets the file from the server, already downloaded or not. The other files
@@ -93,7 +106,14 @@ class TransferInventory {
     return localFile == null || localFile.isDownloaded;
   }
 
-  bool _hasFailed(Track track) {
-    return failedFingerprints.contains(track.fingerprint);
+  /// Why the file of a track cannot be transferred, null when nothing prevents it.
+  TransferFailure? _failureOf(Track track) {
+    /* Only a file to send is on the device: the limit is the one of the files the server accepts */
+    final isTooLargeToSend =
+        track.isStoredOnDevice &&
+        track.fileSize > Constantes.maximumUploadedFileSize;
+    if (isTooLargeToSend) return TransferFailure.tooLarge;
+
+    return failuresByFingerprint[track.fingerprint];
   }
 }

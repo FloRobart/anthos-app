@@ -20,11 +20,16 @@ import 'fake_library_storage.dart';
 import 'test_jwt.dart';
 import 'test_library.dart';
 
-/// The transfers of a logged in user whose device holds [library].
+/// The transfers of a logged in user whose device holds [library]. The server answers to each
+/// download with [downloadErrorStatusCode] when it is given, the files of [damagedFingerprints]
+/// arrive damaged, and the ones of [missingFingerprints] are not on the device anymore.
 Future<TransferService> buildTestTransferService({
   required StoredLibrary library,
   TracksApiClient? tracksApiClient,
   FakeNetworkMetering? networkMetering,
+  int? downloadErrorStatusCode,
+  Set<String> damagedFingerprints = const {},
+  Set<String> missingFingerprints = const {},
 }) async {
   SharedPreferences.setMockInitialValues({
     SharedPreferencesKeys.jwtToken: buildTestJwt('user@example.com'),
@@ -43,8 +48,15 @@ Future<TransferService> buildTestTransferService({
         tracksApiClient ?? FakeTracksApiClient(),
       ),
       streamTokenServiceProvider.overrideWithValue(_FakeStreamTokenService()),
-      dioProvider.overrideWithValue(_FakeDio()),
-      deviceFilesProvider.overrideWithValue(_FakeDeviceFiles()),
+      dioProvider.overrideWithValue(
+        _FakeDio(errorStatusCode: downloadErrorStatusCode),
+      ),
+      deviceFilesProvider.overrideWithValue(
+        _FakeDeviceFiles(
+          damagedFingerprints: damagedFingerprints,
+          missingFingerprints: missingFingerprints,
+        ),
+      ),
       networkMeteringProvider.overrideWithValue(
         networkMetering ?? FakeNetworkMetering(isMetered: false),
       ),
@@ -89,11 +101,25 @@ LocalFileRecord buildTestLocalFile(
   bool isDownloaded = false,
 }) {
   return LocalFileRecord(
-    path: '/music/$fingerprint.mp3',
+    path: _localPathOf(fingerprint),
     fingerprint: fingerprint,
     size: 1000,
     modifiedAtMilliseconds: 0,
     isDownloaded: isDownloaded,
+  );
+}
+
+String _localPathOf(String fingerprint) => '/music/$fingerprint.mp3';
+
+DioException _buildServerError(int statusCode) {
+  final requestOptions = RequestOptions();
+
+  return DioException(
+    requestOptions: requestOptions,
+    response: Response<dynamic>(
+      requestOptions: requestOptions,
+      statusCode: statusCode,
+    ),
   );
 }
 
@@ -140,18 +166,6 @@ class FakeTracksApiClient implements TracksApiClient {
     });
   }
 
-  DioException _buildServerError(int statusCode) {
-    final requestOptions = RequestOptions();
-
-    return DioException(
-      requestOptions: requestOptions,
-      response: Response<dynamic>(
-        requestOptions: requestOptions,
-        statusCode: statusCode,
-      ),
-    );
-  }
-
   @override
   dynamic noSuchMethod(Invocation invocation) {
     throw UnimplementedError('${invocation.memberName}');
@@ -170,8 +184,13 @@ class _FakeStreamTokenService implements StreamTokenService {
   }
 }
 
-/// Downloads every file at once, without writing it.
+/// Downloads every file at once, without writing it, or answers to each of them with
+/// [errorStatusCode].
 class _FakeDio implements Dio {
+  _FakeDio({this.errorStatusCode});
+
+  final int? errorStatusCode;
+
   @override
   Future<Response<dynamic>> downloadUri(
     Uri uri,
@@ -184,6 +203,9 @@ class _FakeDio implements Dio {
     Object? data,
     Options? options,
   }) async {
+    final statusCode = errorStatusCode;
+    if (statusCode != null) throw _buildServerError(statusCode);
+
     return Response<dynamic>(requestOptions: RequestOptions());
   }
 
@@ -193,13 +215,24 @@ class _FakeDio implements Dio {
   }
 }
 
-/// The files of a device: every one can be read, and every download holds the right music.
+/// The files of a device: every one can be read but the ones of [missingFingerprints], and every
+/// download holds the right music but the ones of [damagedFingerprints].
 class _FakeDeviceFiles implements DeviceFiles {
+  _FakeDeviceFiles({
+    required this.damagedFingerprints,
+    required this.missingFingerprints,
+  });
+
+  final Set<String> damagedFingerprints;
+  final Set<String> missingFingerprints;
+
   @override
   bool get isAvailable => true;
 
   @override
-  Future<int?> readFileSize(String path) async => 1000;
+  Future<int?> readFileSize(String path) async {
+    return missingFingerprints.map(_localPathOf).contains(path) ? null : 1000;
+  }
 
   @override
   Stream<List<int>> openRead(String path) {
@@ -220,6 +253,8 @@ class _FakeDeviceFiles implements DeviceFiles {
     required String finalPath,
     required String expectedFingerprint,
   }) async {
+    if (damagedFingerprints.contains(expectedFingerprint)) return null;
+
     return buildTestLocalFile(expectedFingerprint, isDownloaded: true);
   }
 

@@ -1,15 +1,17 @@
 import 'package:anthos_app/domain/models/sync/transfer_progress.dart';
 import 'package:anthos_app/domain/models/sync/transfer_status.dart';
+import 'package:anthos_app/routing/routes.dart';
 import 'package:anthos_app/ui/core/ui/utils/formatting.dart';
 import 'package:anthos_app/ui/core/view_models/library_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /* The numbers are aligned with the texts of the tiles, after their icon */
 const EdgeInsets _progressPadding = EdgeInsets.fromLTRB(56, 0, 24, 14);
 
 /// The transfers of the music files: what they are doing, then for each way how many files are
-/// done and how many are left.
+/// done and how many are left. When some failed, it leads to their list.
 class TransferTile extends ConsumerWidget {
   const TransferTile({super.key});
 
@@ -32,26 +34,50 @@ class TransferTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final status = ref.watch(transferStatusProvider);
 
-    /* A screen reader reads the numbers with their title */
-    return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.swap_vert_rounded),
-            title: const Text('Fichiers de musique'),
-            subtitle: Text(_describeActivity(status)),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        /* A screen reader reads the numbers with their title */
+        MergeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.swap_vert_rounded),
+                title: const Text('Fichiers de musique'),
+                subtitle: Text(_describeActivity(status)),
+              ),
+              _TransferProgressRow(
+                progress: status.uploads,
+                wording: _TransferWording.upload,
+              ),
+              _TransferProgressRow(
+                progress: status.downloads,
+                wording: _TransferWording.download,
+              ),
+            ],
           ),
-          _TransferProgressRow(
-            progress: status.uploads,
-            wording: _TransferWording.upload,
-          ),
-          _TransferProgressRow(
-            progress: status.downloads,
-            wording: _TransferWording.download,
-          ),
-        ],
+        ),
+        if (status.failedCount > 0) const _FailedTransfersTile(),
+      ],
+    );
+  }
+}
+
+/// Leads to the list of the tracks whose transfer failed.
+class _FailedTransfersTile extends StatelessWidget {
+  const _FailedTransfersTile();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(
+        Icons.error_outline_rounded,
+        color: Theme.of(context).colorScheme.error,
       ),
+      title: const Text('Voir les musiques en échec'),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => context.push(AppRoutes.failedTransfers),
     );
   }
 }

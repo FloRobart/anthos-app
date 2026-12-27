@@ -51,7 +51,7 @@ Sans compte, l'application fonctionne entièrement avec les fichiers de l'appare
 - les **fichiers** sont envoyés sur le serveur, puis téléchargés sur les autres appareils. Un même fichier est reconnu partout par son empreinte (SHA-256 de sa taille, de ses 64 premiers et 64 derniers Kio) ;
 - un titre pas encore téléchargé se lit **en streaming** depuis le serveur ;
 - sur Android, les transferts attendent une connexion **Wi-Fi** par défaut (réglable) ;
-- les réglages montrent l'**avancement des transferts** : le titre en cours, puis pour les envois et pour les téléchargements, combien de musiques sont faites et combien il en reste. Ils disent aussi pourquoi elles attendent (Wi-Fi, serveur injoignable ou plein) et combien n'ont pas pu être transférées ;
+- les réglages montrent l'**avancement des transferts** : le titre en cours, puis pour les envois et pour les téléchargements, combien de musiques sont faites et combien il en reste. Ils disent aussi pourquoi elles attendent (Wi-Fi, serveur injoignable ou plein) et combien n'ont pas pu être transférées. « Voir les musiques en échec » ouvre la liste de ces titres, avec la raison de chaque échec : fichier absent du serveur, reçu abîmé, trop volumineux… ;
 - la synchronisation se fait au démarrage, 5 secondes après chaque changement, toutes les 10 minutes, et au retour dans l'application après plus de 5 minutes d'absence.
 
 Depuis les réglages, l'utilisateur peut **supprimer toutes ses musiques du serveur**. Son compte FlorAccess, commun aux applications Florobart, n'est jamais supprimé par Anthos.

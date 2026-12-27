@@ -72,10 +72,10 @@ void main() {
 
     await transferService.wakeUp();
 
-    expect(
-      transferService.status.uploads,
-      const TransferProgress(doneCount: 1, failedCount: 2),
-    );
+    final uploads = transferService.status.uploads;
+    expect(uploads.doneCount, 1);
+    expect(uploads.remainingCount, 0);
+    expect(uploads.failedCount, 2);
   });
 
   test('still tells that the server is full once the transfers end', () async {
