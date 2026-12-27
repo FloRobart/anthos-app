@@ -6,7 +6,9 @@ import 'package:anthos_app/data/services/scan/android_library_scanner.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const MethodChannel _androidChannel = MethodChannel('fr.florobart.anthos/android');
+const MethodChannel _androidChannel = MethodChannel(
+  'fr.florobart.anthos/android',
+);
 
 void main() {
   final messenger =

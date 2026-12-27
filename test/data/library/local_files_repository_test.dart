@@ -101,23 +101,32 @@ void main() {
 
   group('removeFiles', () {
     /* The backups of other applications, once the scans leave them out: they were never uploaded */
-    test('hides a track that was never uploaded, and has nothing left to send', () async {
-      final store = await buildLoadedStore();
-      final repository = LocalFilesRepository(store: store)
-        ..addScannedFiles([
-          buildScannedFile('/backups/AutoBackup.wav', fingerprint: 'a'),
-        ]);
+    test(
+      'hides a track that was never uploaded, and has nothing left to send',
+      () async {
+        final store = await buildLoadedStore();
+        final repository = LocalFilesRepository(store: store)
+          ..addScannedFiles([
+            buildScannedFile('/backups/AutoBackup.wav', fingerprint: 'a'),
+          ]);
 
-      repository.removeFiles(['/backups/AutoBackup.wav']);
+        repository.removeFiles(['/backups/AutoBackup.wav']);
 
-      final track = store.state.tracks['a']!;
-      final inventory = TransferInventory(
-        library: store.state,
-        failuresByFingerprint: const {'a': TransferFailure.refused},
-      );
-      expect(track.isPlayable(canStream: true), isFalse);
-      expect(inventory.countUploads(isEnabled: true).failedTransfers, isEmpty);
-      expect(inventory.countDownloads(isEnabled: true).failedTransfers, isEmpty);
-    });
+        final track = store.state.tracks['a']!;
+        final inventory = TransferInventory(
+          library: store.state,
+          failuresByFingerprint: const {'a': TransferFailure.refused},
+        );
+        expect(track.isPlayable(canStream: true), isFalse);
+        expect(
+          inventory.countUploads(isEnabled: true).failedTransfers,
+          isEmpty,
+        );
+        expect(
+          inventory.countDownloads(isEnabled: true).failedTransfers,
+          isEmpty,
+        );
+      },
+    );
   });
 }
