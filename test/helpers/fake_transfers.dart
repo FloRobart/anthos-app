@@ -23,7 +23,7 @@ import 'test_library.dart';
 /// The transfers of a logged in user whose device holds [library].
 Future<TransferService> buildTestTransferService({
   required StoredLibrary library,
-  FakeTracksApiClient? tracksApiClient,
+  TracksApiClient? tracksApiClient,
   FakeNetworkMetering? networkMetering,
 }) async {
   SharedPreferences.setMockInitialValues({
@@ -98,10 +98,15 @@ LocalFileRecord buildTestLocalFile(
 }
 
 /// A server that keeps every file it receives, or answers to each of them with [errorStatusCode].
+/// The requests of [invalidFingerprints] fail before they leave the device.
 class FakeTracksApiClient implements TracksApiClient {
-  FakeTracksApiClient({this.errorStatusCode});
+  FakeTracksApiClient({
+    this.errorStatusCode,
+    this.invalidFingerprints = const {},
+  });
 
   final int? errorStatusCode;
+  final Set<String> invalidFingerprints;
   final List<String> receivedFingerprints = [];
 
   @override
@@ -110,6 +115,13 @@ class FakeTracksApiClient implements TracksApiClient {
     CancelToken? cancelToken,
   }) async {
     receivedFingerprints.add(upload.fingerprint);
+
+    if (invalidFingerprints.contains(upload.fingerprint)) {
+      throw DioException(
+        requestOptions: RequestOptions(),
+        error: const FormatException('Invalid HTTP header field value'),
+      );
+    }
 
     final statusCode = errorStatusCode;
     if (statusCode != null) throw _buildServerError(statusCode);
@@ -190,7 +202,9 @@ class _FakeDeviceFiles implements DeviceFiles {
   Future<int?> readFileSize(String path) async => 1000;
 
   @override
-  Stream<List<int>> openRead(String path) => const Stream.empty();
+  Stream<List<int>> openRead(String path) {
+    return Stream.value(List.filled(1000, 0));
+  }
 
   @override
   Future<String> downloadPathOf(

@@ -210,7 +210,7 @@ class TransferService {
       final serverTrack = await tracksApiClient.uploadTrackFile(
         TrackUpload(
           fingerprint: track.fingerprint,
-          fileName: localPath.split(RegExp(r'[/\\]')).last,
+          fileExtension: track.fileExtension,
           fileSize: fileSize,
           mimeType: audioMimeTypeOf(track.fileExtension),
           bytes: deviceFiles.openRead(localPath),
@@ -256,8 +256,8 @@ class TransferService {
   }
 
   /// Runs a transfer, and decides what its failure means: a full server stops the uploads, a
-  /// busy server is waited for, a file refused is set aside, a lost network or a server out of
-  /// reach stops everything.
+  /// busy server is waited for, a file refused or impossible to request is set aside, a lost
+  /// network or a server out of reach stops everything.
   Future<void> _runTransfer(
     Track track,
     Future<void> Function(CancelToken cancelToken) transfer,
@@ -287,6 +287,14 @@ class TransferService {
     }
     final isServerUnreachable = statusCode == 502 || statusCode == 504;
     if (statusCode != null && !isServerUnreachable) {
+      _failedFingerprints.add(track.fingerprint);
+      return;
+    }
+
+    /* The request could not even be written: trying it again would block the next files forever */
+    final isRequestInvalid = error.error is FormatException;
+    if (isRequestInvalid) {
+      debugPrint('Transfer of ${track.fingerprint} set aside: $error');
       _failedFingerprints.add(track.fingerprint);
       return;
     }
