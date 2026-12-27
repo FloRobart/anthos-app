@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget about five cells wide and one cell tall: as with four cells, with a larger cover, and the
+     level of the frequency beside its probability -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/anthos_widget_background"
+    android:clipToOutline="true"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/anthos_widget_previous"
+        style="@style/AnthosWidgetButton.Previous.Side"
+        android:layout_width="54dp"
+        android:layout_height="match_parent"
+        android:paddingEnd="14dp" />
+
+    <!-- The negative margins bring the track into the hollow of the sides -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="-4dp"
+        android:layout_marginEnd="-4dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <include
+            layout="@layout/anthos_widget_cover_button"
+            android:layout_width="60dp"
+            android:layout_height="match_parent"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/anthos_widget_open_app"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/anthos_widget_open_app"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/anthos_widget_title"
+                    style="@style/AnthosWidgetText.Title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/anthos_widget_artist"
+                    style="@style/AnthosWidgetText.Artist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- The disc of "−" is 2dp inside its button: this margin aligns it with the texts -->
+            <LinearLayout
+                android:id="@+id/anthos_widget_frequency_line"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="-2dp"
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/anthos_widget_frequency_down"
+                    style="@style/AnthosWidgetButton.FrequencyDown"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:padding="8dp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:minWidth="66dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/anthos_widget_frequency_level"
+                        style="@style/AnthosWidgetText.FrequencyLevel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/anthos_widget_probability"
+                        style="@style/AnthosWidgetText.Probability"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/anthos_widget_frequency_up"
+                    style="@style/AnthosWidgetButton.FrequencyUp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:padding="8dp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/anthos_widget_next"
+        style="@style/AnthosWidgetButton.Next.Side"
+        android:layout_width="54dp"
+        android:layout_height="match_parent"
+        android:paddingStart="14dp" />
+</LinearLayout>

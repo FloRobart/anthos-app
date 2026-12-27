@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From Android 12, the widget cuts its content along its round corners (android:clipToOutline): the
+     shapes keep square corners, which follow those of the widget whatever its height -->
+<resources>
+    <string name="anthos_widget_side_previous_shape" translatable="false">M0,0 H46 A110.2,110.2 0 0 0 46,100 H0 Z</string>
+    <string name="anthos_widget_side_next_shape" translatable="false">M46,0 H0 A110.2,110.2 0 0 1 0,100 H46 Z</string>
+</resources>
