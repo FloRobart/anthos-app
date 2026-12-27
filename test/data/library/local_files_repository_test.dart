@@ -2,6 +2,8 @@ import 'package:anthos_app/data/models/scan/scanned_track_file.dart';
 import 'package:anthos_app/data/repositories/library/library_storage.dart';
 import 'package:anthos_app/data/repositories/library/library_store.dart';
 import 'package:anthos_app/data/repositories/library/local_files_repository.dart';
+import 'package:anthos_app/data/services/sync/transfer_inventory.dart';
+import 'package:anthos_app/domain/models/sync/failed_transfer.dart';
 import 'package:anthos_app/domain/models/tracks/track.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -94,6 +96,28 @@ void main() {
       expect(store.state.tracks.keys, ['a']);
       expect(track?.weightLevel, 4);
       expect(track?.localPath, '/music/titre.mp3');
+    });
+  });
+
+  group('removeFiles', () {
+    /* The backups of other applications, once the scans leave them out: they were never uploaded */
+    test('hides a track that was never uploaded, and has nothing left to send', () async {
+      final store = await buildLoadedStore();
+      final repository = LocalFilesRepository(store: store)
+        ..addScannedFiles([
+          buildScannedFile('/backups/AutoBackup.wav', fingerprint: 'a'),
+        ]);
+
+      repository.removeFiles(['/backups/AutoBackup.wav']);
+
+      final track = store.state.tracks['a']!;
+      final inventory = TransferInventory(
+        library: store.state,
+        failuresByFingerprint: const {'a': TransferFailure.refused},
+      );
+      expect(track.isPlayable(canStream: true), isFalse);
+      expect(inventory.countUploads(isEnabled: true).failedTransfers, isEmpty);
+      expect(inventory.countDownloads(isEnabled: true).failedTransfers, isEmpty);
     });
   });
 }
