@@ -1,3 +1,4 @@
+import 'package:anthos_app/domain/models/sync/failed_transfer.dart';
 import 'package:anthos_app/domain/models/sync/transfer_progress.dart';
 import 'package:anthos_app/domain/models/sync/transfer_status.dart';
 import 'package:anthos_app/ui/settings/widgets/transfer_tile.dart';
@@ -61,6 +62,7 @@ void main() {
     expect(find.text('12 musiques envoyées'), findsOneWidget);
     expect(find.text('0 restante'), findsOneWidget);
     expect(find.text('Aucune musique à télécharger'), findsOneWidget);
+    expect(find.text('Voir les musiques en échec'), findsNothing);
   });
 
   testWidgets('tells why the files wait', (tester) async {
@@ -92,15 +94,19 @@ void main() {
   ) async {
     await pumpTransferTile(
       tester,
-      const TransferStatus(
-        uploads: TransferProgress(doneCount: 5, failedCount: 2),
-        downloads: TransferProgress(isEnabled: false, remainingCount: 4),
+      TransferStatus(
+        uploads: TransferProgress(
+          doneCount: 5,
+          failedTransfers: _buildFailedTransfers(2),
+        ),
+        downloads: const TransferProgress(isEnabled: false, remainingCount: 4),
       ),
     );
 
     expect(find.text('Aucun transfert en cours'), findsOneWidget);
     expect(find.text('2 n\'ont pas pu être envoyées'), findsOneWidget);
     expect(find.text('Téléchargement désactivé'), findsOneWidget);
+    expect(find.text('Voir les musiques en échec'), findsOneWidget);
   });
 
   testWidgets('fits a small phone with the largest texts', (tester) async {
@@ -109,13 +115,13 @@ void main() {
 
     await pumpTransferTile(
       tester,
-      const TransferStatus(
+      TransferStatus(
         uploads: TransferProgress(
           doneCount: 12345,
           remainingCount: 67890,
-          failedCount: 123,
+          failedTransfers: _buildFailedTransfers(123),
         ),
-        downloads: TransferProgress(
+        downloads: const TransferProgress(
           isEnabled: false,
           doneCount: 12345,
           remainingCount: 67890,
@@ -127,4 +133,14 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+}
+
+List<FailedTransfer> _buildFailedTransfers(int count) {
+  return [
+    for (var index = 0; index < count; index++)
+      FailedTransfer(
+        track: buildTestTrack('failed$index'),
+        failure: TransferFailure.refused,
+      ),
+  ];
 }

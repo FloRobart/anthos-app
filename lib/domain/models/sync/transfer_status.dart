@@ -26,5 +26,7 @@ abstract class TransferStatus with _$TransferStatus {
   bool get hasWaitingFiles =>
       uploads.hasWaitingFiles || downloads.hasWaitingFiles;
 
+  int get failedCount => uploads.failedCount + downloads.failedCount;
+
   bool get isComplete => uploads.isComplete && downloads.isComplete;
 }

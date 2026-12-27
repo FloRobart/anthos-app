@@ -1,52 +1,45 @@
 package fr.florobart.anthos.platform
 
-/** The buttons of the widget, with their look at rest and their look when they are lit by a press. */
+/**
+ * The buttons of the widget. [sideButtonsLook] is their look on the layouts where "previous" and
+ * "next" fill the sides of the widget, [look] is the one on every other layout.
+ */
 enum class WidgetButton(
     val command: WidgetCommand,
     val viewId: Int,
-    val backgroundId: Int,
-    val iconColorId: Int,
-    val litBackgroundId: Int,
-    val litIconColorId: Int,
+    private val look: WidgetButtonLook,
+    private val sideButtonsLook: WidgetButtonLook = look,
 ) {
     PREVIOUS(
         command = WidgetCommand.PREVIOUS,
         viewId = R.id.anthos_widget_previous,
-        backgroundId = R.drawable.anthos_widget_button_neutral,
-        iconColorId = R.color.anthos_widget_white,
-        litBackgroundId = R.drawable.anthos_widget_button_white_lit,
-        litIconColorId = R.color.anthos_widget_midnight,
+        look = WidgetButtonLook.NEUTRAL,
+        sideButtonsLook = WidgetButtonLook.SIDE_PREVIOUS,
     ),
     PLAY_PAUSE(
         command = WidgetCommand.PLAY_PAUSE,
         viewId = R.id.anthos_widget_play_pause,
-        backgroundId = R.drawable.anthos_widget_button_play,
-        iconColorId = R.color.anthos_widget_white,
-        litBackgroundId = R.drawable.anthos_widget_button_white_lit,
-        litIconColorId = R.color.anthos_widget_magenta,
+        look = WidgetButtonLook.PLAY,
+        sideButtonsLook = WidgetButtonLook.ON_COVER,
     ),
     NEXT(
         command = WidgetCommand.NEXT,
         viewId = R.id.anthos_widget_next,
-        backgroundId = R.drawable.anthos_widget_button_neutral,
-        iconColorId = R.color.anthos_widget_white,
-        litBackgroundId = R.drawable.anthos_widget_button_white_lit,
-        litIconColorId = R.color.anthos_widget_midnight,
+        look = WidgetButtonLook.NEUTRAL,
+        sideButtonsLook = WidgetButtonLook.SIDE_NEXT,
     ),
     FREQUENCY_DOWN(
         command = WidgetCommand.FREQUENCY_DOWN,
         viewId = R.id.anthos_widget_frequency_down,
-        backgroundId = R.drawable.anthos_widget_button_down,
-        iconColorId = R.color.anthos_widget_cyan,
-        litBackgroundId = R.drawable.anthos_widget_button_down_lit,
-        litIconColorId = R.color.anthos_widget_midnight,
+        look = WidgetButtonLook.FREQUENCY_DOWN,
     ),
     FREQUENCY_UP(
         command = WidgetCommand.FREQUENCY_UP,
         viewId = R.id.anthos_widget_frequency_up,
-        backgroundId = R.drawable.anthos_widget_button_up,
-        iconColorId = R.color.anthos_widget_magenta,
-        litBackgroundId = R.drawable.anthos_widget_button_up_lit,
-        litIconColorId = R.color.anthos_widget_white,
-    ),
+        look = WidgetButtonLook.FREQUENCY_UP,
+    );
+
+    fun findLook(layout: WidgetLayout): WidgetButtonLook {
+        return if (layout.hasSideButtons) sideButtonsLook else look
+    }
 }

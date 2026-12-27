@@ -29,6 +29,7 @@ abstract final class AppRoutes {
   static const String settings = '/settings';
   static const String equalizer = '/settings/equalizer';
   static const String hiddenTracks = '/settings/hidden';
+  static const String failedTransfers = '/settings/failed_transfers';
 
   /* Auth */
   static const String login = '/login';

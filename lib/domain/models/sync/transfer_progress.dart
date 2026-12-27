@@ -1,3 +1,4 @@
+import 'package:anthos_app/domain/models/sync/failed_transfer.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'transfer_progress.freezed.dart';
@@ -19,8 +20,10 @@ abstract class TransferProgress with _$TransferProgress {
 
     /// The files that could not be transferred: refused by the server, too large or unreadable.
     /// Counted among the remaining ones, they would keep them from ever reaching zero.
-    @Default(0) int failedCount,
+    @Default(<FailedTransfer>[]) List<FailedTransfer> failedTransfers,
   }) = _TransferProgress;
+
+  int get failedCount => failedTransfers.length;
 
   int get totalCount => doneCount + remainingCount + failedCount;
 

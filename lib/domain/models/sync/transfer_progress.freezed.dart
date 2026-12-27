@@ -20,7 +20,7 @@ mixin _$TransferProgress {
  int get doneCount;/// The files still to transfer.
  int get remainingCount;/// The files that could not be transferred: refused by the server, too large or unreadable.
 /// Counted among the remaining ones, they would keep them from ever reaching zero.
- int get failedCount;
+ List<FailedTransfer> get failedTransfers;
 /// Create a copy of TransferProgress
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +32,20 @@ $TransferProgressCopyWith<TransferProgress> get copyWith => _$TransferProgressCo
 @override
 bool operator ==(Object other) {
   final _this = this as TransferProgress;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransferProgress&&(identical(other.isEnabled, _this.isEnabled) || other.isEnabled == _this.isEnabled)&&(identical(other.doneCount, _this.doneCount) || other.doneCount == _this.doneCount)&&(identical(other.remainingCount, _this.remainingCount) || other.remainingCount == _this.remainingCount)&&(identical(other.failedCount, _this.failedCount) || other.failedCount == _this.failedCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransferProgress&&(identical(other.isEnabled, _this.isEnabled) || other.isEnabled == _this.isEnabled)&&(identical(other.doneCount, _this.doneCount) || other.doneCount == _this.doneCount)&&(identical(other.remainingCount, _this.remainingCount) || other.remainingCount == _this.remainingCount)&&const DeepCollectionEquality().equals(other.failedTransfers, _this.failedTransfers));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TransferProgress;
-  return Object.hash(runtimeType,_this.isEnabled,_this.doneCount,_this.remainingCount,_this.failedCount);
+  return Object.hash(runtimeType,_this.isEnabled,_this.doneCount,_this.remainingCount,const DeepCollectionEquality().hash(_this.failedTransfers));
 }
 
 @override
 String toString() {
   final _this = this as TransferProgress;
-  return 'TransferProgress(isEnabled: ${_this.isEnabled}, doneCount: ${_this.doneCount}, remainingCount: ${_this.remainingCount}, failedCount: ${_this.failedCount})';
+  return 'TransferProgress(isEnabled: ${_this.isEnabled}, doneCount: ${_this.doneCount}, remainingCount: ${_this.remainingCount}, failedTransfers: ${_this.failedTransfers})';
 }
 
 
@@ -56,7 +56,7 @@ abstract mixin class $TransferProgressCopyWith<$Res>  {
   factory $TransferProgressCopyWith(TransferProgress value, $Res Function(TransferProgress) _then) = _$TransferProgressCopyWithImpl;
 @useResult
 $Res call({
- bool isEnabled, int doneCount, int remainingCount, int failedCount
+ bool isEnabled, int doneCount, int remainingCount, List<FailedTransfer> failedTransfers
 });
 
 
@@ -73,13 +73,13 @@ class _$TransferProgressCopyWithImpl<$Res>
 
 /// Create a copy of TransferProgress
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isEnabled = null,Object? doneCount = null,Object? remainingCount = null,Object? failedCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isEnabled = null,Object? doneCount = null,Object? remainingCount = null,Object? failedTransfers = null,}) {
   return _then(TransferProgress(
 isEnabled: null == isEnabled ? _self.isEnabled : isEnabled // ignore: cast_nullable_to_non_nullable
 as bool,doneCount: null == doneCount ? _self.doneCount : doneCount // ignore: cast_nullable_to_non_nullable
 as int,remainingCount: null == remainingCount ? _self.remainingCount : remainingCount // ignore: cast_nullable_to_non_nullable
-as int,failedCount: null == failedCount ? _self.failedCount : failedCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,failedTransfers: null == failedTransfers ? _self.failedTransfers : failedTransfers // ignore: cast_nullable_to_non_nullable
+as List<FailedTransfer>,
   ));
 }
 
@@ -164,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isEnabled,  int doneCount,  int remainingCount,  int failedCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isEnabled,  int doneCount,  int remainingCount,  List<FailedTransfer> failedTransfers)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransferProgress() when $default != null:
-return $default(_that.isEnabled,_that.doneCount,_that.remainingCount,_that.failedCount);case _:
+return $default(_that.isEnabled,_that.doneCount,_that.remainingCount,_that.failedTransfers);case _:
   return orElse();
 
 }
@@ -185,10 +185,10 @@ return $default(_that.isEnabled,_that.doneCount,_that.remainingCount,_that.faile
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isEnabled,  int doneCount,  int remainingCount,  int failedCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isEnabled,  int doneCount,  int remainingCount,  List<FailedTransfer> failedTransfers)  $default,) {final _that = this;
 switch (_that) {
 case _TransferProgress():
-return $default(_that.isEnabled,_that.doneCount,_that.remainingCount,_that.failedCount);case _:
+return $default(_that.isEnabled,_that.doneCount,_that.remainingCount,_that.failedTransfers);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +205,10 @@ return $default(_that.isEnabled,_that.doneCount,_that.remainingCount,_that.faile
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isEnabled,  int doneCount,  int remainingCount,  int failedCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isEnabled,  int doneCount,  int remainingCount,  List<FailedTransfer> failedTransfers)?  $default,) {final _that = this;
 switch (_that) {
 case _TransferProgress() when $default != null:
-return $default(_that.isEnabled,_that.doneCount,_that.remainingCount,_that.failedCount);case _:
+return $default(_that.isEnabled,_that.doneCount,_that.remainingCount,_that.failedTransfers);case _:
   return null;
 
 }
@@ -220,7 +220,7 @@ return $default(_that.isEnabled,_that.doneCount,_that.remainingCount,_that.faile
 
 
 class _TransferProgress extends TransferProgress {
-  const _TransferProgress({this.isEnabled = true, this.doneCount = 0, this.remainingCount = 0, this.failedCount = 0}): super._();
+  const _TransferProgress({this.isEnabled = true, this.doneCount = 0, this.remainingCount = 0,  List<FailedTransfer> failedTransfers = const <FailedTransfer>[]}): _failedTransfers = failedTransfers,super._();
   
 
 /// Whether the user allows these transfers, in the settings.
@@ -231,7 +231,15 @@ class _TransferProgress extends TransferProgress {
 @override@JsonKey() final  int remainingCount;
 /// The files that could not be transferred: refused by the server, too large or unreadable.
 /// Counted among the remaining ones, they would keep them from ever reaching zero.
-@override@JsonKey() final  int failedCount;
+ final  List<FailedTransfer> _failedTransfers;
+/// The files that could not be transferred: refused by the server, too large or unreadable.
+/// Counted among the remaining ones, they would keep them from ever reaching zero.
+@override@JsonKey() List<FailedTransfer> get failedTransfers {
+  if (_failedTransfers is EqualUnmodifiableListView) return _failedTransfers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_failedTransfers);
+}
+
 
 /// Create a copy of TransferProgress
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +251,18 @@ _$TransferProgressCopyWith<_TransferProgress> get copyWith => __$TransferProgres
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransferProgress&&(identical(other.isEnabled, isEnabled) || other.isEnabled == isEnabled)&&(identical(other.doneCount, doneCount) || other.doneCount == doneCount)&&(identical(other.remainingCount, remainingCount) || other.remainingCount == remainingCount)&&(identical(other.failedCount, failedCount) || other.failedCount == failedCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransferProgress&&(identical(other.isEnabled, isEnabled) || other.isEnabled == isEnabled)&&(identical(other.doneCount, doneCount) || other.doneCount == doneCount)&&(identical(other.remainingCount, remainingCount) || other.remainingCount == remainingCount)&&const DeepCollectionEquality().equals(other.failedTransfers, _failedTransfers));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,isEnabled,doneCount,remainingCount,failedCount);
+    return Object.hash(runtimeType,isEnabled,doneCount,remainingCount,const DeepCollectionEquality().hash(_failedTransfers));
 }
 
 @override
 String toString() {
-    return 'TransferProgress(isEnabled: $isEnabled, doneCount: $doneCount, remainingCount: $remainingCount, failedCount: $failedCount)';
+    return 'TransferProgress(isEnabled: $isEnabled, doneCount: $doneCount, remainingCount: $remainingCount, failedTransfers: $failedTransfers)';
 }
 
 
@@ -265,7 +273,7 @@ abstract mixin class _$TransferProgressCopyWith<$Res> implements $TransferProgre
   factory _$TransferProgressCopyWith(_TransferProgress value, $Res Function(_TransferProgress) _then) = __$TransferProgressCopyWithImpl;
 @override @useResult
 $Res call({
- bool isEnabled, int doneCount, int remainingCount, int failedCount
+ bool isEnabled, int doneCount, int remainingCount, List<FailedTransfer> failedTransfers
 });
 
 
@@ -282,13 +290,13 @@ class __$TransferProgressCopyWithImpl<$Res>
 
 /// Create a copy of TransferProgress
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isEnabled = null,Object? doneCount = null,Object? remainingCount = null,Object? failedCount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isEnabled = null,Object? doneCount = null,Object? remainingCount = null,Object? failedTransfers = null,}) {
   return _then(_TransferProgress(
 isEnabled: null == isEnabled ? _self.isEnabled : isEnabled // ignore: cast_nullable_to_non_nullable
 as bool,doneCount: null == doneCount ? _self.doneCount : doneCount // ignore: cast_nullable_to_non_nullable
 as int,remainingCount: null == remainingCount ? _self.remainingCount : remainingCount // ignore: cast_nullable_to_non_nullable
-as int,failedCount: null == failedCount ? _self.failedCount : failedCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,failedTransfers: null == failedTransfers ? _self._failedTransfers : failedTransfers // ignore: cast_nullable_to_non_nullable
+as List<FailedTransfer>,
   ));
 }
 

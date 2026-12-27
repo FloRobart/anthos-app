@@ -8,4 +8,9 @@ extension TrackDisplay on Track {
   String get displayArtist => artist ?? albumArtist ?? unknownArtistName;
 
   String get displayAlbum => album ?? unknownAlbumName;
+
+  /// The artist, followed by the album when it is known.
+  String get displayArtistAndAlbum {
+    return album == null ? displayArtist : '$displayArtist · $album';
+  }
 }

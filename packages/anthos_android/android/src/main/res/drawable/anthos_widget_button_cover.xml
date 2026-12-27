@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The button "play" and "pause" on the cover: the whole cover answers to the finger, only the disc
+     shows.
+     The mask is opaque: the light of a press would otherwise be as faint as the button -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/anthos_widget_press">
+    <item
+        android:id="@android:id/mask"
+        android:width="32dp"
+        android:height="32dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/anthos_widget_white" />
+        </shape>
+    </item>
+    <item
+        android:width="32dp"
+        android:height="32dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/anthos_widget_cover_disc" />
+        </shape>
+    </item>
+</ripple>

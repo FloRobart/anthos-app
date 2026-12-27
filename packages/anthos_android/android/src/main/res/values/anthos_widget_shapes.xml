@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The shapes of the buttons "previous" and "next" of the widgets one cell tall, in a frame of
+     46 × 100: they fill a side of the widget, and their inner edge is an arc of a circle, hollowed
+     around the track.
+
+     Android 11 and older do not cut what goes past the round corners of the widget: the shapes have
+     these corners themselves -->
+<resources>
+    <string name="anthos_widget_side_previous_shape" translatable="false">M24,0 H46 A110.2,110.2 0 0 0 46,100 H24 A24,24 0 0 1 0,76 V24 A24,24 0 0 1 24,0 Z</string>
+    <string name="anthos_widget_side_next_shape" translatable="false">M22,0 H0 A110.2,110.2 0 0 1 0,100 H22 A24,24 0 0 0 46,76 V24 A24,24 0 0 0 22,0 Z</string>
+</resources>
