@@ -35,6 +35,25 @@
         <item name="android:src">@drawable/anthos_widget_ic_plus</item>
     </style>
 
+    <!-- On the widgets one cell tall, "previous" and "next" fill the sides of the widget. The padding
+         centers the icon in the narrowest part of the button, in front of the hollow -->
+    <style name="AnthosWidgetButton.Previous.Side">
+        <item name="android:background">@drawable/anthos_widget_button_side_previous</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <style name="AnthosWidgetButton.Next.Side">
+        <item name="android:background">@drawable/anthos_widget_button_side_next</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
+    <style name="AnthosWidgetButton.PlayPause.Cover">
+        <item name="android:background">@drawable/anthos_widget_button_cover</item>
+        <item name="android:scaleType">center</item>
+    </style>
+
     <!-- The cover, as large as the height it is given: always square, never wider than its maximum -->
     <style name="AnthosWidgetCover">
         <item name="android:adjustViewBounds">true</item>

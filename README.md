@@ -30,7 +30,7 @@ L'application lit les fichiers du téléphone (Android) ou de l'ordinateur (Linu
 - **Fondu enchaîné** réglable de 0 à 12 secondes, **égaliseur** (Android), **minuterie de sommeil** (durée ou fin du titre), **répétition** (source ou titre).
 - **Compteur d'écoutes** : un titre compte comme écouté après 30 secondes.
 - **Titres masqués** : retirés de la bibliothèque et de l'aléatoire, sur tous les appareils, et réaffichables depuis les réglages.
-- **Widget Android redimensionnable** : lecture/pause, précédent et suivant sans ouvrir l'application, fréquence du titre en cours entre ses boutons − et +, et selon sa taille le titre, l'artiste et la pochette.
+- **Widget Android redimensionnable** : lecture/pause, précédent et suivant sans ouvrir l'application, fréquence du titre en cours entre ses boutons − et +, et selon sa taille le titre, l'artiste et la pochette. Sur une seule ligne de l'écran d'accueil (4x1, 5x1), « précédent » et « suivant » occupent les deux bords du widget, et lecture/pause est sur la pochette.
 - **Android Auto** : parcourir les playlists, albums et artistes, et lancer l'aléatoire.
 
 # La lecture aléatoire pondérée
@@ -51,7 +51,7 @@ Sans compte, l'application fonctionne entièrement avec les fichiers de l'appare
 - les **fichiers** sont envoyés sur le serveur, puis téléchargés sur les autres appareils. Un même fichier est reconnu partout par son empreinte (SHA-256 de sa taille, de ses 64 premiers et 64 derniers Kio) ;
 - un titre pas encore téléchargé se lit **en streaming** depuis le serveur ;
 - sur Android, les transferts attendent une connexion **Wi-Fi** par défaut (réglable) ;
-- les réglages montrent l'**avancement des transferts** : le titre en cours, puis pour les envois et pour les téléchargements, combien de musiques sont faites et combien il en reste. Ils disent aussi pourquoi elles attendent (Wi-Fi, serveur injoignable ou plein) et combien n'ont pas pu être transférées ;
+- les réglages montrent l'**avancement des transferts** : le titre en cours, puis pour les envois et pour les téléchargements, combien de musiques sont faites et combien il en reste. Ils disent aussi pourquoi elles attendent (Wi-Fi, serveur injoignable ou plein) et combien n'ont pas pu être transférées. « Voir les musiques en échec » ouvre la liste de ces titres, avec la raison de chaque échec : fichier absent du serveur, reçu abîmé, trop volumineux… ;
 - la synchronisation se fait au démarrage, 5 secondes après chaque changement, toutes les 10 minutes, et au retour dans l'application après plus de 5 minutes d'absence.
 
 Depuis les réglages, l'utilisateur peut **supprimer toutes ses musiques du serveur**. Son compte FlorAccess, commun aux applications Florobart, n'est jamais supprimé par Anthos.
@@ -60,7 +60,7 @@ Depuis les réglages, l'utilisateur peut **supprimer toutes ses musiques du serv
 
 - **Autorisation** : l'accès aux fichiers audio (`READ_MEDIA_AUDIO` depuis Android 13, `READ_EXTERNAL_STORAGE` avant).
 - **Notification** : précédent, lecture/pause, suivant, et les boutons de fréquence − et +, que le système affiche quand le lecteur a la place. Après un appui sur − ou +, le bouton s'allume et la nouvelle fréquence remplace le titre pendant 2,5 secondes.
-- **Widget** : redimensionnable ; le bouton lecture lance la lecture sans ouvrir l'application, la zone du titre et de la pochette ouvre l'application. Un bouton appuyé reste allumé jusqu'à ce que l'application ait répondu, même quand elle doit d'abord démarrer.
+- **Widget** : redimensionnable ; le bouton lecture lance la lecture sans ouvrir l'application, la zone du titre et de la pochette ouvre l'application (le titre et l'artiste seulement en 4x1 et 5x1, où la pochette porte le bouton lecture). Un bouton appuyé reste allumé jusqu'à ce que l'application ait répondu, même quand elle doit d'abord démarrer.
 - **Android Auto** : une application installée hors du Play Store n'apparaît dans Android Auto qu'après avoir activé « Sources inconnues » dans les paramètres développeur d'Android Auto.
 
 Sur **Linux**, la lecture utilise libmpv : le paquet `libmpv-dev` (ou `libmpv2`) doit être installé pour compiler et lancer l'application. Les dossiers de musique se choisissent dans les réglages (par défaut, le dossier « Musique » de l'utilisateur).

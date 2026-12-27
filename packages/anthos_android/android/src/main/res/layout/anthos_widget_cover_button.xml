@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cover under the button "play" and "pause", on the widgets one cell tall. Each layout gives its
+     size -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="50dp"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/anthos_widget_cover"
+        style="@style/AnthosWidgetCover"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ImageView
+        android:id="@+id/anthos_widget_play_pause"
+        style="@style/AnthosWidgetButton.PlayPause.Cover"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</FrameLayout>

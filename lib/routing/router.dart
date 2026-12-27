@@ -13,6 +13,7 @@ import 'package:anthos_app/ui/playlists/widgets/playlist_details_screen.dart';
 import 'package:anthos_app/ui/playlists/widgets/playlists_screen.dart';
 import 'package:anthos_app/ui/queue/widgets/queue_screen.dart';
 import 'package:anthos_app/ui/settings/widgets/equalizer_screen.dart';
+import 'package:anthos_app/ui/settings/widgets/failed_transfers_screen.dart';
 import 'package:anthos_app/ui/settings/widgets/hidden_tracks_screen.dart';
 import 'package:anthos_app/ui/settings/widgets/settings_screen.dart';
 import 'package:anthos_app/ui/shell/app_shell.dart';
@@ -87,6 +88,10 @@ StatefulShellRoute _buildMainRoute() {
                   GoRoute(
                     path: 'hidden',
                     builder: (_, _) => const HiddenTracksScreen(),
+                  ),
+                  GoRoute(
+                    path: 'failed_transfers',
+                    builder: (_, _) => const FailedTransfersScreen(),
                   ),
                 ],
               ),

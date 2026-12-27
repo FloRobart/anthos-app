@@ -13,6 +13,7 @@ import 'package:anthos_app/data/services/network/network_metering.dart';
 import 'package:anthos_app/data/services/scan/audio_formats.dart';
 import 'package:anthos_app/data/services/sync/stream_token_service.dart';
 import 'package:anthos_app/data/services/sync/transfer_inventory.dart';
+import 'package:anthos_app/domain/models/sync/failed_transfer.dart';
 import 'package:anthos_app/domain/models/sync/transfer_status.dart';
 import 'package:anthos_app/domain/models/tracks/track.dart';
 import 'package:dio/dio.dart';
@@ -79,7 +80,7 @@ class TransferService {
   );
 
   /* Tracks whose transfer failed for a reason of their own: not tried again before the next launch */
-  final Set<String> _failedFingerprints = {};
+  final Map<String, TransferFailure> _failuresByFingerprint = {};
   bool _isServerFull = false;
   bool _isRunning = false;
   bool _isRequestedAgain = false;
@@ -136,7 +137,7 @@ class TransferService {
   void stop() {
     _nextNetworkCheck?.cancel();
     _currentTransfer?.cancel();
-    _failedFingerprints.clear();
+    _failuresByFingerprint.clear();
     _isServerFull = false;
     _activity.add(const TransferStatus());
   }
@@ -150,7 +151,7 @@ class TransferService {
   TransferInventory _takeInventory() {
     return TransferInventory(
       library: store.state,
-      failedFingerprints: _failedFingerprints,
+      failuresByFingerprint: _failuresByFingerprint,
     );
   }
 
@@ -199,7 +200,7 @@ class TransferService {
     final localPath = track.localPath!;
     final fileSize = await deviceFiles.readFileSize(localPath);
     if (fileSize == null) {
-      _failedFingerprints.add(track.fingerprint);
+      _setAside(track, TransferFailure.missingOnDevice);
       return;
     }
 
@@ -247,7 +248,7 @@ class TransferService {
         expectedFingerprint: track.fingerprint,
       );
       if (downloadedFile == null) {
-        _failedFingerprints.add(track.fingerprint);
+        _setAside(track, TransferFailure.damaged);
         return;
       }
 
@@ -287,7 +288,7 @@ class TransferService {
     }
     final isServerUnreachable = statusCode == 502 || statusCode == 504;
     if (statusCode != null && !isServerUnreachable) {
-      _failedFingerprints.add(track.fingerprint);
+      _setAside(track, _describeRefusal(track, statusCode));
       return;
     }
 
@@ -295,13 +296,29 @@ class TransferService {
     final isRequestInvalid = error.error is FormatException;
     if (isRequestInvalid) {
       debugPrint('Transfer of ${track.fingerprint} set aside: $error');
-      _failedFingerprints.add(track.fingerprint);
+      _setAside(track, TransferFailure.invalidRequest);
       return;
     }
 
     /* No answer, or the proxy could not reach the API while it restarts: the file is not at
        fault, the next wake up tries again */
     throw error;
+  }
+
+  /// Leaves a file out of the next transfers, and keeps the reason to show it to the user.
+  void _setAside(Track track, TransferFailure failure) {
+    _failuresByFingerprint[track.fingerprint] = failure;
+  }
+
+  TransferFailure _describeRefusal(Track track, int statusCode) {
+    /* A file to send is on the device: only the one of a download can be missing on the server */
+    final isDownload = !track.isStoredOnDevice;
+    if (isDownload && statusCode == 404) return TransferFailure.missingOnServer;
+    if (statusCode == 413) return TransferFailure.tooLarge;
+
+    return statusCode >= 500
+        ? TransferFailure.serverError
+        : TransferFailure.refused;
   }
 
   Duration _readRetryDelay(Response<dynamic> response) {

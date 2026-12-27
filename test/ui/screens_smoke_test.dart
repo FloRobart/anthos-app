@@ -9,6 +9,7 @@ import 'package:anthos_app/ui/player/widgets/now_playing_screen.dart';
 import 'package:anthos_app/ui/playlists/widgets/playlist_details_screen.dart';
 import 'package:anthos_app/ui/playlists/widgets/playlists_screen.dart';
 import 'package:anthos_app/ui/queue/widgets/queue_screen.dart';
+import 'package:anthos_app/ui/settings/widgets/failed_transfers_screen.dart';
 import 'package:anthos_app/ui/settings/widgets/hidden_tracks_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,6 +77,7 @@ void main() {
     'player': () => const NowPlayingScreen(),
     'queue': () => const QueueScreen(),
     'hidden tracks': () => const HiddenTracksScreen(),
+    'no failed transfer': () => const FailedTransfersScreen(),
   };
 
   for (final MapEntry(key: name, value: buildScreen) in screens.entries) {

@@ -91,7 +91,7 @@ class TrackTile extends ConsumerWidget {
   }
 
   Widget _buildTexts(ThemeData theme, bool isCurrent) {
-    final subtitle = this.subtitle ?? _buildDefaultSubtitle();
+    final subtitle = this.subtitle ?? track.displayArtistAndAlbum;
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -116,12 +116,5 @@ class TrackTile extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  String _buildDefaultSubtitle() {
-    final album = track.album;
-    return album == null
-        ? track.displayArtist
-        : '${track.displayArtist} · $album';
   }
 }

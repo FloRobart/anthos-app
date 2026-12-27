@@ -17,6 +17,12 @@
     <color name="anthos_widget_press">#80FFFFFF</color>
     <color name="anthos_widget_press_on_lit">#66120B24</color>
 
+    <!-- The sides of the widgets one cell tall, "previous" and "next": a little lighter than the widget -->
+    <color name="anthos_widget_side">#33235E</color>
+
+    <!-- The disc of "play" and "pause" on the cover: the icon stays readable on any image -->
+    <color name="anthos_widget_cover_disc">#B8120B24</color>
+
     <!-- The panel of the frequency on the large widgets -->
     <color name="anthos_widget_panel">#14FFFFFF</color>
 </resources>

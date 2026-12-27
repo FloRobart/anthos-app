@@ -2,6 +2,7 @@ import 'package:anthos_app/config/constantes.dart';
 import 'package:anthos_app/data/models/library/local_file_record.dart';
 import 'package:anthos_app/data/repositories/library/library_editor.dart';
 import 'package:anthos_app/data/services/sync/transfer_inventory.dart';
+import 'package:anthos_app/domain/models/sync/failed_transfer.dart';
 import 'package:anthos_app/domain/models/sync/transfer_progress.dart';
 import 'package:anthos_app/domain/models/tracks/track.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,27 +49,47 @@ void main() {
     expect(inventory.findNextDownload(), isNull);
   });
 
-  test('counts apart the files that cannot be transferred', () {
+  test('lists apart the files that cannot be transferred, with the reason', () {
+    final refused = _buildTrack('refused', file: buildTestLocalFile('refused'));
+    final tooLarge = _buildTrack(
+      'too large',
+      file: buildTestLocalFile('too large'),
+      fileSize: Constantes.maximumUploadedFileSize + 1,
+    );
+    final damaged = _buildTrack('damaged', isUploaded: true);
     final inventory = _buildInventory(
-      [
-        _buildTrack('refused', file: buildTestLocalFile('refused')),
-        _buildTrack(
-          'too large',
-          file: buildTestLocalFile('too large'),
-          fileSize: Constantes.maximumUploadedFileSize + 1,
-        ),
-        _buildTrack('damaged', isUploaded: true),
-      ],
-      failedFingerprints: {'refused', 'damaged'},
+      [refused, tooLarge, damaged],
+      failuresByFingerprint: {
+        'refused': TransferFailure.refused,
+        'damaged': TransferFailure.damaged,
+      },
     );
 
     expect(
       inventory.countUploads(isEnabled: true),
-      const TransferProgress(failedCount: 2),
+      TransferProgress(
+        failedTransfers: [
+          FailedTransfer(
+            track: refused.track,
+            failure: TransferFailure.refused,
+          ),
+          FailedTransfer(
+            track: tooLarge.track,
+            failure: TransferFailure.tooLarge,
+          ),
+        ],
+      ),
     );
     expect(
       inventory.countDownloads(isEnabled: true),
-      const TransferProgress(failedCount: 1),
+      TransferProgress(
+        failedTransfers: [
+          FailedTransfer(
+            track: damaged.track,
+            failure: TransferFailure.damaged,
+          ),
+        ],
+      ),
     );
     expect(inventory.findNextUpload(), isNull);
     expect(inventory.findNextDownload(), isNull);
@@ -114,7 +135,7 @@ _TrackWithFile _buildTrack(
 
 TransferInventory _buildInventory(
   List<_TrackWithFile> tracksWithFiles, {
-  Set<String> failedFingerprints = const {},
+  Map<String, TransferFailure> failuresByFingerprint = const {},
 }) {
   return TransferInventory(
     library: LibraryState(
@@ -129,6 +150,6 @@ TransferInventory _buildInventory(
       entriesByPlaylistId: const {},
       syncCursor: 0,
     ),
-    failedFingerprints: failedFingerprints,
+    failuresByFingerprint: failuresByFingerprint,
   );
 }

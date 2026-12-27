@@ -59,7 +59,7 @@ class WidgetViewsBuilder(
         bindTrack(views)
         bindFrequency(views)
         bindPlayPauseIcon(views)
-        WidgetButton.entries.forEach { bindButton(views, it) }
+        WidgetButton.entries.forEach { bindButton(views, it, it.findLook(layout)) }
         return views
     }
 
@@ -68,7 +68,7 @@ class WidgetViewsBuilder(
             views.setViewVisibility(viewId, if (viewId in layout.hiddenViewIds) View.GONE else View.VISIBLE)
         }
 
-        /* Without any track, this line would only push the buttons down */
+        /* Without any track, this line would only take the room of the other views */
         if (!state.hasTrack) views.setViewVisibility(R.id.anthos_widget_frequency_line, View.GONE)
     }
 
@@ -77,6 +77,7 @@ class WidgetViewsBuilder(
         val subtitle = if (state.hasTrack) state.artist else context.getString(R.string.anthos_widget_default_subtitle)
         views.setTextViewText(R.id.anthos_widget_title, title)
         views.setTextViewText(R.id.anthos_widget_artist, subtitle)
+        views.setInt(R.id.anthos_widget_artist, "setMaxLines", if (state.hasTrack) 1 else DEFAULT_SUBTITLE_LINES)
         views.setOnClickPendingIntent(R.id.anthos_widget_open_app, openApplicationIntent)
 
         if (cover == null) {
@@ -111,13 +112,13 @@ class WidgetViewsBuilder(
     }
 
     /** A button that has nothing to do is faded and ignores the presses, once its light is over. */
-    private fun bindButton(views: RemoteViews, button: WidgetButton) {
+    private fun bindButton(views: RemoteViews, button: WidgetButton, look: WidgetButtonLook) {
         val isLit = button.command == litCommand
         val isEnabled = isEnabled(button.command)
-        val iconColorId = if (isLit) button.litIconColorId else button.iconColorId
+        val iconColorId = if (isLit) look.litIconColorId else look.iconColorId
         val iconAlpha = if (isLit || isEnabled) ENABLED_ALPHA else DISABLED_ALPHA
 
-        views.setInt(button.viewId, "setBackgroundResource", if (isLit) button.litBackgroundId else button.backgroundId)
+        views.setInt(button.viewId, "setBackgroundResource", if (isLit) look.litBackgroundId else look.backgroundId)
         views.setInt(button.viewId, "setColorFilter", context.getColor(iconColorId))
         views.setInt(button.viewId, "setImageAlpha", iconAlpha)
         views.setBoolean(button.viewId, "setEnabled", isEnabled)
@@ -158,6 +159,9 @@ class WidgetViewsBuilder(
         /* About four cells by one, the size of a new widget: some launchers do not tell its size at once */
         const val DEFAULT_WIDTH_DP = 276
         const val DEFAULT_HEIGHT_DP = 102
+
+        /* The sentence that tells how to start is longer than most of the names of artists */
+        const val DEFAULT_SUBTITLE_LINES = 2
 
         const val ENABLED_ALPHA = 255
         const val DISABLED_ALPHA = 80
