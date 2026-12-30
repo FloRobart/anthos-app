@@ -70,7 +70,7 @@ Future<void> _runAction(
       final isFavorite = ref
           .read(playableLibraryProvider)
           .isFavorite(track.fingerprint);
-      trackActions.setFavorite(track, isFavorite: !isFavorite);
+      trackActions.setFavorite([track], isFavorite: !isFavorite);
     /* Opened in the tab of the albums or of the artists, the page goes back to their list */
     case _TrackAction.openAlbum:
       context.go(AppRoutes.albumDetailsOf(buildAlbumKey(track)));
@@ -78,7 +78,7 @@ Future<void> _runAction(
       context.go(AppRoutes.artistDetailsOf(buildArtistKey(track)));
     case _TrackAction.removeFromPlaylist:
       if (playlistId != null) {
-        trackActions.removeFromPlaylist(playlistId, track);
+        trackActions.removeFromPlaylist(playlistId, [track]);
       }
     case _TrackAction.hide:
       await _hide(context, ref, track);
@@ -100,13 +100,13 @@ Future<void> _hide(BuildContext context, WidgetRef ref, Track track) async {
   );
   if (!isConfirmed || !context.mounted) return;
 
-  trackActions.setHidden(track, isHidden: true);
+  trackActions.setHidden([track], isHidden: true);
   showMessage(
     context,
     '${quote(track.title)} est masqué',
     action: SnackBarAction(
       label: 'Annuler',
-      onPressed: () => trackActions.setHidden(track, isHidden: false),
+      onPressed: () => trackActions.setHidden([track], isHidden: false),
     ),
   );
 }

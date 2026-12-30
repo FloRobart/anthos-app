@@ -48,7 +48,7 @@ void main() {
 
   Future<void> hideCurrentTrack() async {
     final fingerprint = engine.currentFingerprint!;
-    controller.trackRepository.setHidden(fingerprint, isHidden: true);
+    controller.trackRepository.setHidden([fingerprint], isHidden: true);
     await Future<void>.delayed(_untilLibraryChanged);
   }
 

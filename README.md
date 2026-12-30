@@ -24,6 +24,7 @@ L'application lit les fichiers du téléphone (Android) ou de l'ordinateur (Linu
 - **Lecture aléatoire pondérée**, avec la fréquence de chaque titre réglable par **+** et **−** : dans le lecteur, dans la notification, sur le widget Android et dans Android Auto.
 - **Bibliothèque** : tous les titres, les albums, les artistes, avec recherche (sans tenir compte des accents) et tri (titre, artiste, album, ajout récent, plus écoutés, fréquence).
 - **Playlists** et **Favoris** : les favoris sont une playlist déjà créée, remplie d'un appui sur le cœur d'un titre. Les playlists se réordonnent par glisser-déposer.
+- **Sélection multiple** : un appui long sur un titre commence la sélection, un appui sur d'autres les y ajoute. La barre du bas agit sur toute la sélection : fréquence, favoris, playlist, file d'attente, masquage.
 - **File d'attente** : « Lire ensuite » et « Ajouter à la file d'attente », avant les titres de la source en cours.
 - **Titre précédent** : dans le lecteur, le mini-lecteur, la notification et le widget. Il remonte les 200 derniers titres écoutés, même en aléatoire et d'un lancement à l'autre ; le bouton est grisé quand il n'y a plus rien avant.
 - **Lecture en arrière-plan** : notification et écran de verrouillage sur Android, contrôles média du système sur le web.

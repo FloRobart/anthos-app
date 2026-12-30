@@ -26,6 +26,9 @@ abstract final class AnthosColors {
   /// on the midnight blue: the user would not know whether their press counted.
   static const Color pressHighlight = Color(0x4DFFFFFF);
 
+  /// Behind a selected track: the lilac, translucent.
+  static const Color selectedTrack = Color(0x33A378FF);
+
   /// The gradient of the logo, on the main buttons.
   static const LinearGradient brandGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -40,9 +43,9 @@ abstract final class AnthosColors {
     colors: [surfaceHighest, surfaceLow],
   );
 
-  /// More frequent: the "+" of the logo.
-  static const Color frequencyUp = magenta;
+  /// More frequent: never the magenta, a red that would make the "+" look like a negative action.
+  static const Color frequencyUp = cyan;
 
-  /// Less frequent: the "−" of the logo.
-  static const Color frequencyDown = cyan;
+  /// Less frequent: the opposite of the "+".
+  static const Color frequencyDown = magenta;
 }

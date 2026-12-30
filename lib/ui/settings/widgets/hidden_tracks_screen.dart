@@ -44,9 +44,9 @@ class HiddenTracksScreen extends ConsumerWidget {
                   ),
                   trailing: TextButton(
                     onPressed: () {
-                      ref
-                          .read(trackActionsProvider)
-                          .setHidden(track, isHidden: false);
+                      ref.read(trackActionsProvider).setHidden([
+                        track,
+                      ], isHidden: false);
                     },
                     child: const Text('Afficher'),
                   ),

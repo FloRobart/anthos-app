@@ -1,3 +1,4 @@
+import 'package:anthos_app/data/repositories/library/library_editor.dart';
 import 'package:anthos_app/data/repositories/library/library_store.dart';
 import 'package:anthos_app/domain/models/tracks/track.dart';
 import 'package:anthos_app/domain/models/tracks/weight_level.dart';
@@ -9,24 +10,34 @@ class TrackRepository {
 
   final LibraryStore store;
 
-  /// Changes the frequency of a track by [levelChange] levels, within the bounds. Returns the
-  /// track, unchanged at a bound, or null when the library does not know it.
-  Track? changeWeight(String fingerprint, int levelChange) {
+  /// Changes the frequency of tracks by [levelChange] levels, within the bounds. Returns the
+  /// tracks the library knows, unchanged for the ones at a bound.
+  List<Track> changeWeights(List<String> fingerprints, int levelChange) {
     return store.edit((editor) {
-      final track = editor.track(fingerprint);
-      if (track == null) return null;
+      final changedTracks = <Track>[];
 
-      final newLevel = WeightLevel.clamp(track.weightLevel + levelChange);
-      if (newLevel == track.weightLevel) return track;
+      for (final fingerprint in fingerprints) {
+        final track = editor.track(fingerprint);
+        if (track == null) continue;
 
-      final changedTrack = track.copyWith(
-        weightLevel: newLevel,
-        weightChangedAt: currentTime(),
-        localRevision: track.localRevision + 1,
-      );
-      editor.putTrack(changedTrack);
-      return changedTrack;
+        changedTracks.add(_changeWeight(editor, track, levelChange));
+      }
+
+      return changedTracks;
     });
+  }
+
+  Track _changeWeight(LibraryEditor editor, Track track, int levelChange) {
+    final newLevel = WeightLevel.clamp(track.weightLevel + levelChange);
+    if (newLevel == track.weightLevel) return track;
+
+    final changedTrack = track.copyWith(
+      weightLevel: newLevel,
+      weightChangedAt: currentTime(),
+      localRevision: track.localRevision + 1,
+    );
+    editor.putTrack(changedTrack);
+    return changedTrack;
   }
 
   /// Counts one more play of a track.
@@ -45,20 +56,22 @@ class TrackRepository {
     });
   }
 
-  /// Hides a track from the library and from the random playback, on every device, or shows it
-  /// again. Hiding it deletes its copy on the server; its file stays on the devices.
-  void setHidden(String fingerprint, {required bool isHidden}) {
+  /// Hides tracks from the library and from the random playback, on every device, or shows them
+  /// again. Hiding them deletes their copy on the server; their files stay on the devices.
+  void setHidden(List<String> fingerprints, {required bool isHidden}) {
     store.edit((editor) {
-      final track = editor.track(fingerprint);
-      if (track == null || track.isDeleted == isHidden) return;
+      for (final fingerprint in fingerprints) {
+        final track = editor.track(fingerprint);
+        if (track == null || track.isDeleted == isHidden) continue;
 
-      editor.putTrack(
-        track.copyWith(
-          isDeleted: isHidden,
-          deletionChangedAt: currentTime(),
-          localRevision: track.localRevision + 1,
-        ),
-      );
+        editor.putTrack(
+          track.copyWith(
+            isDeleted: isHidden,
+            deletionChangedAt: currentTime(),
+            localRevision: track.localRevision + 1,
+          ),
+        );
+      }
     });
   }
 }

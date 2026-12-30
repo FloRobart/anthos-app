@@ -3,6 +3,7 @@ import 'package:anthos_app/domain/models/library/album.dart';
 import 'package:anthos_app/domain/models/playback/playback_source.dart';
 import 'package:anthos_app/domain/models/tracks/track_display.dart';
 import 'package:anthos_app/ui/core/ui/tracks/track_actions_sheet.dart';
+import 'package:anthos_app/ui/core/ui/tracks/track_selection_scaffold.dart';
 import 'package:anthos_app/ui/core/ui/tracks/track_tile.dart';
 import 'package:anthos_app/ui/core/ui/utils/formatting.dart';
 import 'package:anthos_app/ui/core/ui/widgets/collection_header.dart';
@@ -10,6 +11,7 @@ import 'package:anthos_app/ui/core/ui/widgets/cover_image.dart';
 import 'package:anthos_app/ui/core/ui/widgets/empty_state.dart';
 import 'package:anthos_app/ui/core/view_models/library_state.dart';
 import 'package:anthos_app/ui/core/view_models/track_actions.dart';
+import 'package:anthos_app/ui/core/view_models/track_selection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -30,23 +32,31 @@ class AlbumDetailsScreen extends ConsumerWidget {
             ),
           );
 
-    return Scaffold(
+    if (album == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const EmptyState(
+          icon: Icons.album_outlined,
+          title: 'Album introuvable',
+          message: 'Ses titres ont peut-être été masqués, ou ne sont plus sur cet appareil.',
+        ),
+      );
+    }
+
+    return TrackSelectionScaffold(
       appBar: AppBar(),
-      body: album == null
-          ? const EmptyState(
-              icon: Icons.album_outlined,
-              title: 'Album introuvable',
-              message: 'Ses titres ont peut-être été masqués, ou ne sont plus sur cet appareil.',
-            )
-          : _AlbumContent(album: album),
+      shownTracks: album.tracks,
+      bodyBuilder: (selection) =>
+          _AlbumContent(album: album, selection: selection),
     );
   }
 }
 
 class _AlbumContent extends ConsumerWidget {
-  const _AlbumContent({required this.album});
+  const _AlbumContent({required this.album, required this.selection});
 
   final Album album;
+  final TrackSelection selection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -78,6 +88,7 @@ class _AlbumContent extends ConsumerWidget {
 
             return TrackTile(
               track: track,
+              selection: selection,
               trackNumber: track.trackNumber ?? index + 1,
               subtitle: formatTrackDuration(track.duration),
               onTap: () => ref.read(trackActionsProvider).play(track, source),

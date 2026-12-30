@@ -91,8 +91,8 @@ class WidgetViewsBuilder(
     /** Just after a press on "−" or "+", the level takes the color of the button: the eye finds what changed. */
     private fun bindFrequency(views: RemoteViews) {
         val levelColorId = when (litCommand) {
-            WidgetCommand.FREQUENCY_DOWN -> R.color.anthos_widget_cyan
-            WidgetCommand.FREQUENCY_UP -> R.color.anthos_widget_magenta
+            WidgetCommand.FREQUENCY_DOWN -> R.color.anthos_widget_magenta
+            WidgetCommand.FREQUENCY_UP -> R.color.anthos_widget_cyan
             else -> R.color.anthos_widget_white
         }
         views.setTextViewText(R.id.anthos_widget_frequency_level, state.frequencyLevel)

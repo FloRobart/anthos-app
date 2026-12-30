@@ -14,8 +14,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /* Returned by the sheet when the user wants a new playlist */
 const String _newPlaylistChoice = '';
 
-/// Asks in which playlist to add [tracks], a new one included, then adds them.
-Future<void> addToChosenPlaylist(
+/// Asks in which playlist to add [tracks], a new one included, then adds them. Returns false when
+/// the user gives up.
+Future<bool> addToChosenPlaylist(
   BuildContext context,
   WidgetRef ref,
   List<Track> tracks,
@@ -26,15 +27,17 @@ Future<void> addToChosenPlaylist(
     isScrollControlled: true,
     builder: (_) => const _PlaylistPicker(),
   );
-  if (choice == null || !context.mounted) return;
+  if (choice == null || !context.mounted) return false;
 
   final playlist = choice == _newPlaylistChoice
       ? await _createPlaylist(context, ref)
       : ref.read(playableLibraryProvider).playlist(choice);
-  if (playlist == null || !context.mounted) return;
+  if (playlist == null || !context.mounted) return false;
 
   ref.read(trackActionsProvider).addToPlaylist(playlist.id, tracks);
-  showMessage(context, 'Ajouté à ${quote(playlist.name)}');
+  final addedLabel = tracks.length > 1 ? 'Titres ajoutés' : 'Ajouté';
+  showMessage(context, '$addedLabel à ${quote(playlist.name)}');
+  return true;
 }
 
 Future<Playlist?> _createPlaylist(BuildContext context, WidgetRef ref) async {
