@@ -22,9 +22,9 @@ class FavoriteButton extends ConsumerWidget {
 
     return IconButton(
       onPressed: () {
-        ref
-            .read(trackActionsProvider)
-            .setFavorite(track, isFavorite: !isFavorite);
+        ref.read(trackActionsProvider).setFavorite([
+          track,
+        ], isFavorite: !isFavorite);
       },
       tooltip: isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris',
       iconSize: size,

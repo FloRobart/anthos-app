@@ -322,14 +322,24 @@ class PlaybackController {
 
   /// Changes the frequency of a track. Returns the track changed, null when it is unknown.
   Track? changeFrequency(String fingerprint, int levelChange) {
-    final changedTrack = trackRepository.changeWeight(fingerprint, levelChange);
-    if (changedTrack == null || fingerprint != queue.currentFingerprint) {
-      return changedTrack;
-    }
+    return changeFrequencies([fingerprint], levelChange).firstOrNull;
+  }
+
+  /// Changes the frequency of several tracks at once. Returns the tracks the library knows.
+  List<Track> changeFrequencies(List<String> fingerprints, int levelChange) {
+    final changedTracks = trackRepository.changeWeights(
+      fingerprints,
+      levelChange,
+    );
 
     /* The library reaches the readers a moment later: the current track is shown at once */
-    _currentTracks.add(changedTrack);
-    return changedTrack;
+    for (final track in changedTracks) {
+      if (track.fingerprint == queue.currentFingerprint) {
+        _currentTracks.add(track);
+      }
+    }
+
+    return changedTracks;
   }
 
   /// Pauses the playback in [duration].

@@ -65,30 +65,32 @@ class PlaylistRepository {
     });
   }
 
-  void removeTrack(String playlistId, String fingerprint) {
+  void removeTracks(String playlistId, List<String> fingerprints) {
     store.edit((editor) {
-      final entry = editor.entriesOf(playlistId)[fingerprint];
-      if (entry == null || entry.isDeleted) return;
+      for (final fingerprint in fingerprints) {
+        final entry = editor.entriesOf(playlistId)[fingerprint];
+        if (entry == null || entry.isDeleted) continue;
 
-      _putEntry(
-        editor,
-        playlistId,
-        fingerprint,
-        sortPosition: entry.sortPosition,
-        previousEntry: entry,
-        isDeleted: true,
-      );
+        _putEntry(
+          editor,
+          playlistId,
+          fingerprint,
+          sortPosition: entry.sortPosition,
+          previousEntry: entry,
+          isDeleted: true,
+        );
+      }
     });
   }
 
-  /// Adds a track to the favourites, or removes it.
-  void setFavorite(String fingerprint, {required bool isFavorite}) {
+  /// Adds tracks to the favourites, or removes them.
+  void setFavorite(List<String> fingerprints, {required bool isFavorite}) {
     if (isFavorite) {
-      addTracks(Playlist.favoritesId, [fingerprint]);
+      addTracks(Playlist.favoritesId, fingerprints);
       return;
     }
 
-    removeTrack(Playlist.favoritesId, fingerprint);
+    removeTracks(Playlist.favoritesId, fingerprints);
   }
 
   /// Moves a track of a playlist between two others: [previousFingerprint] before it, and

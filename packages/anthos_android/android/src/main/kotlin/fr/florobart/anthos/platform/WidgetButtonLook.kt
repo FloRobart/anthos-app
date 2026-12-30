@@ -25,16 +25,16 @@ enum class WidgetButtonLook(
 
     FREQUENCY_DOWN(
         backgroundId = R.drawable.anthos_widget_button_down,
-        iconColorId = R.color.anthos_widget_cyan,
+        iconColorId = R.color.anthos_widget_magenta,
         litBackgroundId = R.drawable.anthos_widget_button_down_lit,
-        litIconColorId = R.color.anthos_widget_midnight,
+        litIconColorId = R.color.anthos_widget_white,
     ),
 
     FREQUENCY_UP(
         backgroundId = R.drawable.anthos_widget_button_up,
-        iconColorId = R.color.anthos_widget_magenta,
+        iconColorId = R.color.anthos_widget_cyan,
         litBackgroundId = R.drawable.anthos_widget_button_up_lit,
-        litIconColorId = R.color.anthos_widget_white,
+        litIconColorId = R.color.anthos_widget_midnight,
     ),
 
     /** The whole left side of the widget. */

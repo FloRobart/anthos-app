@@ -2,7 +2,7 @@ import 'package:anthos_app/ui/core/themes/anthos_colors.dart';
 import 'package:anthos_app/utils/frequency_text.dart';
 import 'package:flutter/material.dart';
 
-/// The frequency of a track in the lists, when the user changed it: "+3" in magenta, "−2" in cyan.
+/// The frequency of a track in the lists, when the user changed it: "+3" in cyan, "−2" in magenta.
 class WeightBadge extends StatelessWidget {
   const WeightBadge({super.key, required this.level});
 

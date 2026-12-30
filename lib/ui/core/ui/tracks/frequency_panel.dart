@@ -1,5 +1,6 @@
 import 'package:anthos_app/domain/models/tracks/track.dart';
 import 'package:anthos_app/ui/core/themes/anthos_colors.dart';
+import 'package:anthos_app/ui/core/ui/tracks/frequency_button.dart';
 import 'package:anthos_app/ui/core/ui/widgets/change_pulse.dart';
 import 'package:anthos_app/ui/core/view_models/track_actions.dart';
 import 'package:anthos_app/ui/core/view_models/track_frequency.dart';
@@ -9,9 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /* How much bigger the frequency gets when it has just changed */
 const double _pulseGrowth = 0.35;
-
-/* The light above which a dark sign is easier to see on the button than a colored one */
-const double _darkSignStrength = 0.4;
 
 /// The heart of Anthos: "−" and "+" change how often the track comes in the random playback.
 /// Each press multiplies or divides its chances by 1.25, as many times as the user wants, within
@@ -35,7 +33,7 @@ class FrequencyPanel extends ConsumerWidget {
       value: frequency.level,
       builder: (_, pulse) => Row(
         children: [
-          _FrequencyButton(
+          FrequencyButton(
             icon: Icons.remove_rounded,
             color: AnthosColors.frequencyDown,
             lightStrength: pulse.decreaseStrength,
@@ -47,7 +45,7 @@ class FrequencyPanel extends ConsumerWidget {
           Expanded(
             child: _FrequencyDescription(frequency: frequency, pulse: pulse),
           ),
-          _FrequencyButton(
+          FrequencyButton(
             icon: Icons.add_rounded,
             color: AnthosColors.frequencyUp,
             lightStrength: pulse.increaseStrength,
@@ -121,45 +119,5 @@ class _FrequencyDescription extends StatelessWidget {
         ? 'dans la lecture'
         : 'dans la bibliothèque';
     return '${formatProbability(probability)} $pool';
-  }
-}
-
-class _FrequencyButton extends StatelessWidget {
-  const _FrequencyButton({
-    required this.icon,
-    required this.color,
-    required this.lightStrength,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final Color color;
-
-  /// From 1 when the button has just changed the frequency, to 0 at rest.
-  final double lightStrength;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final restingBackground = color.withValues(alpha: 0.18);
-    final signColor = lightStrength > _darkSignStrength
-        ? AnthosColors.midnight
-        : color;
-
-    return IconButton.filledTonal(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      iconSize: 28,
-      style: IconButton.styleFrom(
-        backgroundColor: Color.lerp(restingBackground, color, lightStrength),
-        highlightColor: color.withValues(alpha: 0.5),
-        minimumSize: const Size.square(52),
-      ),
-      /* The color is on the icon: the one of a button changes with a delay, and the sign would be
-         hard to see on the lit button */
-      icon: Icon(icon, color: onPressed == null ? null : signColor),
-    );
   }
 }

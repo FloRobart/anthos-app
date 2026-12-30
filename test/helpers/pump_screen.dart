@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:anthos_app/data/repositories/covers/cover_repository.dart';
+import 'package:anthos_app/data/repositories/library/library_providers.dart';
+import 'package:anthos_app/data/repositories/library/library_store.dart';
 import 'package:anthos_app/data/services/audio/audio_providers.dart';
 import 'package:anthos_app/data/services/audio/playback_controller.dart';
 import 'package:anthos_app/data/services/audio/playback_engine.dart';
@@ -22,7 +24,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Shows [screen] on a display of [size], with [library] in memory and [currentTrack] playing.
-/// The library changes with [libraryChanges], when the test needs it.
+/// The library changes with [libraryChanges], when the test needs it, and the changes the user
+/// makes to it go to [store].
 Future<void> pumpTestScreen(
   WidgetTester tester,
   Widget screen, {
@@ -30,6 +33,7 @@ Future<void> pumpTestScreen(
   required PlayableLibrary library,
   required Track currentTrack,
   Stream<PlayableLibrary> libraryChanges = const Stream.empty(),
+  LibraryStore? store,
   FakePlaybackController? controller,
   TransferStatus transferStatus = const TransferStatus(),
 }) async {
@@ -40,6 +44,7 @@ Future<void> pumpTestScreen(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        if (store != null) libraryStoreProvider.overrideWithValue(store),
         playableLibraryProvider.overrideWith(
           () => _follow(library, libraryChanges),
         ),
@@ -112,6 +117,9 @@ class FakePlaybackController implements PlaybackController {
   /// Called with the level change of each press on "−" and "+".
   void Function(int levelChange)? onFrequencyChanged;
 
+  /// The tracks of each change made to several of them at once, with its level change.
+  final List<(List<String> fingerprints, int levelChange)> groupedChanges = [];
+
   int skipToPreviousCount = 0;
 
   @override
@@ -136,6 +144,12 @@ class FakePlaybackController implements PlaybackController {
   Track? changeFrequency(String fingerprint, int levelChange) {
     onFrequencyChanged?.call(levelChange);
     return null;
+  }
+
+  @override
+  List<Track> changeFrequencies(List<String> fingerprints, int levelChange) {
+    groupedChanges.add((fingerprints, levelChange));
+    return const [];
   }
 
   @override

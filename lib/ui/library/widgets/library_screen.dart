@@ -3,10 +3,12 @@ import 'package:anthos_app/domain/models/tracks/track.dart';
 import 'package:anthos_app/routing/routes.dart';
 import 'package:anthos_app/ui/core/ui/tracks/source_play_buttons.dart';
 import 'package:anthos_app/ui/core/ui/tracks/track_actions_sheet.dart';
+import 'package:anthos_app/ui/core/ui/tracks/track_selection_scaffold.dart';
 import 'package:anthos_app/ui/core/ui/tracks/track_tile.dart';
 import 'package:anthos_app/ui/core/ui/utils/formatting.dart';
 import 'package:anthos_app/ui/core/view_models/library_state.dart';
 import 'package:anthos_app/ui/core/view_models/track_actions.dart';
+import 'package:anthos_app/ui/core/view_models/track_selection.dart';
 import 'package:anthos_app/ui/library/widgets/library_empty_state.dart';
 import 'package:anthos_app/ui/library/widgets/permission_card.dart';
 import 'package:anthos_app/ui/library/widgets/scan_progress_bar.dart';
@@ -50,7 +52,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
     final tracks = library.searchTracks(_query, sort);
 
-    return Scaffold(
+    return TrackSelectionScaffold(
+      shownTracks: tracks,
       appBar: AppBar(
         title: _isSearching ? _buildSearchField() : const Text('Musiques'),
         actions: [
@@ -69,13 +72,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           ),
         ],
       ),
-      body: Column(
+      bodyBuilder: (selection) => Column(
         children: [
           const ScanProgressBar(),
           const PermissionCard(),
           if (!_isSearching && library.tracks.isNotEmpty)
             _LibraryHeader(trackCount: library.tracks.length),
-          Expanded(child: _buildTrackList(library.isLoaded, tracks)),
+          Expanded(child: _buildTrackList(library.isLoaded, tracks, selection)),
         ],
       ),
     );
@@ -84,7 +87,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget _buildSearchField() {
     return TextField(
       controller: _searchController,
-      autofocus: true,
+
+      /* Not when the field comes back after a selection: the keyboard would hide the results */
+      autofocus: _query.isEmpty,
       textInputAction: TextInputAction.search,
       onChanged: (query) => setState(() => _query = query),
       decoration: const InputDecoration(
@@ -95,7 +100,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
-  Widget _buildTrackList(bool isLoaded, List<Track> tracks) {
+  Widget _buildTrackList(
+    bool isLoaded,
+    List<Track> tracks,
+    TrackSelection selection,
+  ) {
     if (!isLoaded) return const SizedBox.shrink();
     if (tracks.isEmpty) return LibraryEmptyState(isSearching: _isSearching);
 
@@ -107,6 +116,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
         return TrackTile(
           track: track,
+          selection: selection,
           onTap: () => ref
               .read(trackActionsProvider)
               .play(track, const PlaybackSource.library()),

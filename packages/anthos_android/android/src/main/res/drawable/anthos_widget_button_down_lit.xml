@@ -4,7 +4,7 @@
     android:color="@color/anthos_widget_press_on_lit">
     <item>
         <shape android:shape="oval">
-            <solid android:color="@color/anthos_widget_cyan" />
+            <solid android:color="@color/anthos_widget_magenta" />
         </shape>
     </item>
 </ripple>
