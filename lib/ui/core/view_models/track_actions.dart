@@ -16,7 +16,7 @@ final trackActionsProvider = Provider<TrackActions>((ref) {
   );
 });
 
-/// What the user can do with a track, from any screen.
+/// What the user can do with one or several tracks, from any screen.
 class TrackActions {
   const TrackActions({
     required this.controller,
@@ -42,15 +42,18 @@ class TrackActions {
   }
 
   void playNext(List<Track> tracks) {
-    controller.playNext([for (final track in tracks) track.fingerprint]);
+    controller.playNext(_fingerprintsOf(tracks));
   }
 
   void addToUpNext(List<Track> tracks) {
-    controller.addToUpNext([for (final track in tracks) track.fingerprint]);
+    controller.addToUpNext(_fingerprintsOf(tracks));
   }
 
-  void setFavorite(Track track, {required bool isFavorite}) {
-    playlistRepository.setFavorite(track.fingerprint, isFavorite: isFavorite);
+  void setFavorite(List<Track> tracks, {required bool isFavorite}) {
+    playlistRepository.setFavorite(
+      _fingerprintsOf(tracks),
+      isFavorite: isFavorite,
+    );
   }
 
   /// Changes the frequency of a track by [levelChange] levels. Returns the track changed.
@@ -58,18 +61,25 @@ class TrackActions {
     return controller.changeFrequency(track.fingerprint, levelChange);
   }
 
+  /// Changes the frequency of several tracks by [levelChange] levels each.
+  void changeFrequencies(List<Track> tracks, int levelChange) {
+    controller.changeFrequencies(_fingerprintsOf(tracks), levelChange);
+  }
+
   void addToPlaylist(String playlistId, List<Track> tracks) {
-    playlistRepository.addTracks(playlistId, [
-      for (final track in tracks) track.fingerprint,
-    ]);
+    playlistRepository.addTracks(playlistId, _fingerprintsOf(tracks));
   }
 
-  void removeFromPlaylist(String playlistId, Track track) {
-    playlistRepository.removeTrack(playlistId, track.fingerprint);
+  void removeFromPlaylist(String playlistId, List<Track> tracks) {
+    playlistRepository.removeTracks(playlistId, _fingerprintsOf(tracks));
   }
 
-  /// Hides a track on every device, or shows it again.
-  void setHidden(Track track, {required bool isHidden}) {
-    trackRepository.setHidden(track.fingerprint, isHidden: isHidden);
+  /// Hides tracks on every device, or shows them again.
+  void setHidden(List<Track> tracks, {required bool isHidden}) {
+    trackRepository.setHidden(_fingerprintsOf(tracks), isHidden: isHidden);
+  }
+
+  List<String> _fingerprintsOf(List<Track> tracks) {
+    return [for (final track in tracks) track.fingerprint];
   }
 }

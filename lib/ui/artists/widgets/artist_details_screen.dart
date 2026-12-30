@@ -2,6 +2,7 @@ import 'package:anthos_app/domain/models/library/artist.dart';
 import 'package:anthos_app/domain/models/playback/playback_source.dart';
 import 'package:anthos_app/domain/models/tracks/track_display.dart';
 import 'package:anthos_app/ui/core/ui/tracks/track_actions_sheet.dart';
+import 'package:anthos_app/ui/core/ui/tracks/track_selection_scaffold.dart';
 import 'package:anthos_app/ui/core/ui/tracks/track_tile.dart';
 import 'package:anthos_app/ui/core/ui/utils/formatting.dart';
 import 'package:anthos_app/ui/core/ui/widgets/artist_avatar.dart';
@@ -9,6 +10,7 @@ import 'package:anthos_app/ui/core/ui/widgets/collection_header.dart';
 import 'package:anthos_app/ui/core/ui/widgets/empty_state.dart';
 import 'package:anthos_app/ui/core/view_models/library_state.dart';
 import 'package:anthos_app/ui/core/view_models/track_actions.dart';
+import 'package:anthos_app/ui/core/view_models/track_selection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,23 +31,31 @@ class ArtistDetailsScreen extends ConsumerWidget {
             ),
           );
 
-    return Scaffold(
+    if (artist == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const EmptyState(
+          icon: Icons.person_outline_rounded,
+          title: 'Artiste introuvable',
+          message: 'Ses titres ont peut-être été masqués, ou ne sont plus sur cet appareil.',
+        ),
+      );
+    }
+
+    return TrackSelectionScaffold(
       appBar: AppBar(),
-      body: artist == null
-          ? const EmptyState(
-              icon: Icons.person_outline_rounded,
-              title: 'Artiste introuvable',
-              message: 'Ses titres ont peut-être été masqués, ou ne sont plus sur cet appareil.',
-            )
-          : _ArtistContent(artist: artist),
+      shownTracks: artist.tracks,
+      bodyBuilder: (selection) =>
+          _ArtistContent(artist: artist, selection: selection),
     );
   }
 }
 
 class _ArtistContent extends ConsumerWidget {
-  const _ArtistContent({required this.artist});
+  const _ArtistContent({required this.artist, required this.selection});
 
   final Artist artist;
+  final TrackSelection selection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,6 +82,7 @@ class _ArtistContent extends ConsumerWidget {
 
             return TrackTile(
               track: track,
+              selection: selection,
               subtitle: track.displayAlbum,
               onTap: () => ref.read(trackActionsProvider).play(track, source),
               onMoreTap: () => showTrackActions(context, ref, track),

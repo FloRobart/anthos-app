@@ -19,7 +19,7 @@
         android:right="2dp"
         android:top="2dp">
         <shape android:shape="oval">
-            <solid android:color="@color/anthos_widget_cyan_translucent" />
+            <solid android:color="@color/anthos_widget_magenta_translucent" />
         </shape>
     </item>
 </ripple>

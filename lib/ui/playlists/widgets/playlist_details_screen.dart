@@ -4,6 +4,7 @@ import 'package:anthos_app/domain/models/playlists/playlist.dart';
 import 'package:anthos_app/domain/models/tracks/track.dart';
 import 'package:anthos_app/ui/core/themes/anthos_colors.dart';
 import 'package:anthos_app/ui/core/ui/tracks/track_actions_sheet.dart';
+import 'package:anthos_app/ui/core/ui/tracks/track_selection_scaffold.dart';
 import 'package:anthos_app/ui/core/ui/tracks/track_tile.dart';
 import 'package:anthos_app/ui/core/ui/utils/formatting.dart';
 import 'package:anthos_app/ui/core/ui/widgets/collection_header.dart';
@@ -12,6 +13,7 @@ import 'package:anthos_app/ui/core/ui/widgets/empty_state.dart';
 import 'package:anthos_app/ui/core/ui/widgets/text_input_dialog.dart';
 import 'package:anthos_app/ui/core/view_models/library_state.dart';
 import 'package:anthos_app/ui/core/view_models/track_actions.dart';
+import 'package:anthos_app/ui/core/view_models/track_selection.dart';
 import 'package:anthos_app/ui/playlists/view_models/playlists_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,23 +43,33 @@ class PlaylistDetailsScreen extends ConsumerWidget {
       );
     }
 
-    return Scaffold(
+    final tracks = library.tracksOfPlaylist(playlistId);
+
+    return TrackSelectionScaffold(
+      playlistId: playlistId,
+      shownTracks: tracks,
       appBar: AppBar(
         actions: [if (!playlist.isFavorites) _PlaylistMenu(playlist: playlist)],
       ),
-      body: _PlaylistContent(
+      bodyBuilder: (selection) => _PlaylistContent(
         playlist: playlist,
-        tracks: library.tracksOfPlaylist(playlistId),
+        tracks: tracks,
+        selection: selection,
       ),
     );
   }
 }
 
 class _PlaylistContent extends ConsumerWidget {
-  const _PlaylistContent({required this.playlist, required this.tracks});
+  const _PlaylistContent({
+    required this.playlist,
+    required this.tracks,
+    required this.selection,
+  });
 
   final Playlist playlist;
   final List<Track> tracks;
+  final TrackSelection selection;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -109,6 +121,7 @@ class _PlaylistContent extends ConsumerWidget {
         return TrackTile(
           key: ValueKey(track.fingerprint),
           track: track,
+          selection: selection,
           onTap: () => ref.read(trackActionsProvider).play(track, source),
           onMoreTap: () =>
               showTrackActions(context, ref, track, playlistId: playlist.id),
